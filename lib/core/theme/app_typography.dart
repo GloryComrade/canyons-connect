@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Type scale — fixed steps only: 14 / 16 / 20 / 24 / 32.
 /// Weights: 400 (body) and 600 (headings). Nothing in between.

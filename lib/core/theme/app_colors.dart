@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic color tokens, delivered as a [ThemeExtension] so components read
 /// roles (e.g. `colors.textSecondary`) rather than raw hex. Dark mode supplies
