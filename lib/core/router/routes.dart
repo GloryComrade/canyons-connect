@@ -10,6 +10,7 @@ class Routes {
   static const clubs = '/clubs';
   static const utahView = '/utah-view';
   static const photoDrop = '/photo-drop';
+  static const setlists = '/setlists';
   static const profile = '/profile';
 
   // Pushed (above the shell)
@@ -18,4 +19,10 @@ class Routes {
 
   static const photoEventPattern = '/photo-event/:id';
   static String photoEvent(String id) => '/photo-event/$id';
+
+  static const setlistNew = '/setlist-new';
+  static const setlistPattern = '/setlist/:id';
+  static const setlistEditPattern = '/setlist/:id/edit';
+  static String setlist(String id) => '/setlist/$id';
+  static String setlistEdit(String id) => '/setlist/$id/edit';
 }

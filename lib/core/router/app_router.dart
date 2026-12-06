@@ -16,6 +16,9 @@ import '../../features/profile/connections_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/schedule/schedule_screen.dart';
 import '../../features/search/search_screen.dart';
+import '../../features/setlists/setlist_detail_screen.dart';
+import '../../features/setlists/setlist_editor_screen.dart';
+import '../../features/setlists/setlists_screen.dart';
 import '../../features/utah_view/utah_view_screen.dart';
 import '../../shell/app_shell.dart';
 import 'routes.dart';
@@ -55,6 +58,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         builder: (_, state) => PhotoEventScreen(eventId: state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: Routes.setlistNew,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const SetlistEditorScreen(),
+      ),
+      GoRoute(
+        path: Routes.setlistEditPattern,
+        parentNavigatorKey: _rootKey,
+        builder: (_, state) => SetlistEditorScreen(setlistId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.setlistPattern,
+        parentNavigatorKey: _rootKey,
+        builder: (_, state) => SetlistDetailScreen(setlistId: state.pathParameters['id']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
@@ -79,6 +97,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.photoDrop, builder: (_, _) => const PhotoDropScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.setlists, builder: (_, _) => const SetlistsScreen()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),

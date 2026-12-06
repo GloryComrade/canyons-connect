@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../core/utils/parsing.dart';
 
 /// A Photo Drop event — a scoped, event-based photo share.
@@ -56,6 +58,7 @@ class Photo {
     this.publicUrl,
     this.caption,
     this.uploaderName,
+    this.localBytes,
   });
 
   final String id;
@@ -68,6 +71,9 @@ class Photo {
   final String? publicUrl;
   final String? caption;
   final String? uploaderName;
+
+  /// In-memory image data (demo mode uploads, before a URL exists).
+  final Uint8List? localBytes;
 
   String get displayUrl => publicUrl ?? storagePath;
 
@@ -89,5 +95,6 @@ class Photo {
         'storage_path': storagePath,
         'created_at': createdAt.toUtc().toIso8601String(),
         'caption': caption,
+        'uploader_name': uploaderName,
       };
 }

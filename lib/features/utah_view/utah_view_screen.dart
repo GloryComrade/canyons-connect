@@ -60,21 +60,25 @@ class _UtahViewScreenState extends ConsumerState<UtahViewScreen> {
         }
         final categories = ['All', ...{for (final n in news) if (n.category != null) n.category!}];
         final filtered = _category == 'All' ? news : news.where((n) => n.category == _category).toList();
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.xxl),
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                for (final cat in categories) ...[
-                  AppChip(label: cat, selected: _category == cat, onTap: () => setState(() => _category = cat)),
-                  Space.hSm,
-                ],
-              ]),
-            ),
-            Space.vMd,
-            for (final item in filtered) _NewsCard(item: item, onTap: () => _openNews(item)),
-          ],
+        return RefreshIndicator(
+          onRefresh: () => ref.refresh(newsProvider.future),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.xxl),
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: [
+                  for (final cat in categories) ...[
+                    AppChip(label: cat, selected: _category == cat, onTap: () => setState(() => _category = cat)),
+                    Space.hSm,
+                  ],
+                ]),
+              ),
+              Space.vMd,
+              for (final item in filtered) _NewsCard(item: item, onTap: () => _openNews(item)),
+            ],
+          ),
         );
       },
     );
@@ -89,34 +93,38 @@ class _UtahViewScreenState extends ConsumerState<UtahViewScreen> {
         if (list.isEmpty) {
           return const EmptyState(icon: Icons.mail_outline, title: 'No newsletters yet');
         }
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.xxl),
-          itemCount: list.length,
-          separatorBuilder: (_, _) => Space.vSm,
-          itemBuilder: (context, i) {
-            final n = list[i];
-            return AppCard(
-              onTap: () => _openNewsletter(n),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.mail_outline, size: 18, color: c.accent),
-                      Space.hSm,
-                      Expanded(child: Text(n.title, style: AppType.subtitle.copyWith(color: c.textPrimary))),
+        return RefreshIndicator(
+          onRefresh: () => ref.refresh(newslettersProvider.future),
+          child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.xxl),
+            itemCount: list.length,
+            separatorBuilder: (_, _) => Space.vSm,
+            itemBuilder: (context, i) {
+              final n = list[i];
+              return AppCard(
+                onTap: () => _openNewsletter(n),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.mail_outline, size: 18, color: c.accent),
+                        Space.hSm,
+                        Expanded(child: Text(n.title, style: AppType.subtitle.copyWith(color: c.textPrimary))),
+                      ],
+                    ),
+                    if (n.teaser != null) ...[
+                      Space.vXs,
+                      Text(n.teaser!, style: AppType.body.copyWith(color: c.textSecondary)),
                     ],
-                  ),
-                  if (n.teaser != null) ...[
                     Space.vXs,
-                    Text(n.teaser!, style: AppType.body.copyWith(color: c.textSecondary)),
+                    Text(Dates.fullDate(n.publishedAt), style: AppType.body.copyWith(color: c.textTertiary)),
                   ],
-                  Space.vXs,
-                  Text(Dates.fullDate(n.publishedAt), style: AppType.body.copyWith(color: c.textTertiary)),
-                ],
-              ),
-            );
-          },
+                ),
+              );
+            },
+          ),
         );
       },
     );

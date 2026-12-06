@@ -84,6 +84,10 @@ final membershipsProvider = StreamProvider<List<ClubMembership>>((ref) {
   return ref.watch(repositoryProvider).watchMemberships();
 });
 
+final setlistsProvider = StreamProvider<List<Setlist>>((ref) {
+  return ref.watch(repositoryProvider).watchSetlists();
+});
+
 final integrationsProvider = StreamProvider<List<Integration>>((ref) {
   return ref.watch(repositoryProvider).watchIntegrations();
 });

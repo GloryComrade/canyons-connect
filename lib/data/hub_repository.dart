@@ -58,6 +58,14 @@ abstract class HubRepository {
   Future<List<Photo>> getPhotos(String eventId);
   Future<void> addPhoto(String eventId, Uint8List bytes, {String? caption});
 
+  // ---- Setlist tracker (per-user) ----
+  Stream<List<Setlist>> watchSetlists();
+
+  /// Creates the setlist when [Setlist.id] is empty, otherwise overwrites it.
+  /// Returns the saved setlist's id.
+  Future<String> saveSetlist(Setlist setlist);
+  Future<void> deleteSetlist(String id);
+
   // ---- Integrations / Connections ----
   Stream<List<Integration>> watchIntegrations();
 

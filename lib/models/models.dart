@@ -13,3 +13,4 @@ export 'newsletter.dart';
 export 'notification_item.dart';
 export 'photo.dart';
 export 'profile.dart';
+export 'setlist.dart';

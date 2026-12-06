@@ -22,11 +22,12 @@ const _destinations = <_Dest>[
   _Dest('Clubs', Icons.groups_outlined, Icons.groups),
   _Dest('Utah View', Icons.newspaper_outlined, Icons.newspaper),
   _Dest('Photo Drop', Icons.photo_library_outlined, Icons.photo_library),
+  _Dest('Setlists', Icons.queue_music_outlined, Icons.queue_music),
   _Dest('Profile', Icons.person_outline, Icons.person),
 ];
 
 /// Hosts the primary destinations. NavigationRail on wide layouts; a bottom bar
-/// with a "More" overflow on phones so all eight destinations stay reachable.
+/// with a "More" overflow on phones so all nine destinations stay reachable.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
