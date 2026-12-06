@@ -18,6 +18,7 @@ class SampleDataSet {
     required this.photoEvents,
     required this.photos,
     required this.integrations,
+    required this.setlists,
   });
 
   final Profile profile;
@@ -33,6 +34,7 @@ class SampleDataSet {
   final List<PhotoEvent> photoEvents;
   final Map<String, List<Photo>> photos;
   final List<Integration> integrations;
+  final List<Setlist> setlists;
 }
 
 class SampleData {
@@ -410,6 +412,75 @@ class SampleData {
       integ(IntegrationProvider.schoolClubs, detail: 'Rosters & meetings'),
     ];
 
+    // --- Setlist tracker ---
+    var songSeq = 0;
+    SetlistSong song(String title, String? artist, String length,
+            {String? key, String? notes, bool played = false}) =>
+        SetlistSong(
+          id: 'song_${songSeq++}',
+          title: title,
+          artist: artist,
+          durationSeconds: parseSongLength(length),
+          musicalKey: key,
+          notes: notes,
+          played: played,
+        );
+    final setlists = [
+      Setlist(
+        id: 'sl_winter',
+        title: 'Winter Concert',
+        ensemble: 'Jazz Band',
+        venue: 'Hillcrest Auditorium',
+        performedAt: day(9, 19, 0),
+        notes: 'Call time 6:15 PM. Concert black.',
+        songs: [
+          song('Take the "A" Train', 'Billy Strayhorn', '3:40', key: 'C'),
+          song('Autumn Leaves', 'Joseph Kosma', '4:30', key: 'G minor', notes: 'Trumpet solo, 2 choruses'),
+          song('Watermelon Man', 'Herbie Hancock', '4:05', key: 'F'),
+          song('Have Yourself a Merry Little Christmas', 'Hugh Martin', '3:50', key: 'Eb'),
+          song('Sing, Sing, Sing', 'Louis Prima', '5:20', key: 'D minor', notes: 'Drum feature'),
+        ],
+      ),
+      Setlist(
+        id: 'sl_assembly',
+        title: 'Holiday Assembly',
+        ensemble: 'Chamber Choir',
+        venue: 'Gym',
+        performedAt: day(14, 10, 30),
+        songs: [
+          song('Carol of the Bells', 'Mykola Leontovych', '2:10', key: 'G minor'),
+          song('Silent Night', 'Franz Gruber', '3:00', key: 'Bb'),
+          song('Jingle Bells (jazz arr.)', 'James Lord Pierpont', '2:45', key: 'F'),
+        ],
+      ),
+      Setlist(
+        id: 'sl_fall',
+        title: 'Fall Concert',
+        ensemble: 'Jazz Band',
+        venue: 'Hillcrest Auditorium',
+        performedAt: day(-38, 19, 0),
+        songs: [
+          song('Autumn Leaves', 'Joseph Kosma', '4:25', key: 'G minor', played: true),
+          song('Watermelon Man', 'Herbie Hancock', '4:00', key: 'F', played: true),
+          song('Moanin\'', 'Bobby Timmons', '4:45', key: 'F minor', played: true),
+          song('Cantaloupe Island', 'Herbie Hancock', '5:10', key: 'F minor', played: true),
+        ],
+      ),
+      Setlist(
+        id: 'sl_hoco',
+        title: 'Homecoming Pep Rally',
+        ensemble: 'Pep Band',
+        venue: 'Football field',
+        performedAt: day(-52, 18, 30),
+        songs: [
+          song('Hey Song', 'Gary Glitter', '1:30', played: true),
+          song('Seven Nation Army', 'The White Stripes', '2:00', played: true),
+          song('Sing, Sing, Sing', 'Louis Prima', '3:00', played: true),
+          song('Fight Song', null, '1:15', played: true),
+        ],
+      ),
+    ];
+
     return SampleDataSet(
       profile: profile,
       classPeriods: classPeriods,
@@ -424,6 +495,7 @@ class SampleData {
       photoEvents: photoEvents,
       photos: photos,
       integrations: integrations,
+      setlists: setlists,
     );
   }
 }

@@ -24,6 +24,7 @@ class MockRepository implements HubRepository {
     _news = data.news;
     _photoEvents = List.of(data.photoEvents);
     _photos = {for (final e in data.photos.entries) e.key: List.of(e.value)};
+    _setlists = ReactiveStore(data.setlists);
   }
 
   @override
@@ -42,6 +43,7 @@ class MockRepository implements HubRepository {
   late final List<NewsItem> _news;
   late final List<PhotoEvent> _photoEvents;
   late final Map<String, List<Photo>> _photos;
+  late final ReactiveStore<List<Setlist>> _setlists;
 
   Future<T> _delayed<T>(T value) =>
       Future.delayed(const Duration(milliseconds: 220), () => value);
@@ -155,19 +157,24 @@ class MockRepository implements HubRepository {
 
   @override
   Future<void> addPhoto(String eventId, Uint8List bytes, {String? caption}) async {
-    // Simulated upload: in Supabase this writes to Storage + a `photos` row.
-    final seed = 'u${DateTime.now().millisecondsSinceEpoch}';
+    // Simulated upload: keeps the picked bytes in memory so the photo shows up
+    // immediately. Falls back to a placeholder image when no bytes are given.
+    await Future.delayed(const Duration(milliseconds: 300));
+    final seed = 'u${DateTime.now().microsecondsSinceEpoch}';
+    final list = _photos.putIfAbsent(eventId, () => []);
+    final firstFromMe = !list.any((p) => p.uploaderId == currentUserId);
     final photo = Photo(
       id: seed,
       eventId: eventId,
       uploaderId: currentUserId,
       storagePath: '$eventId/$seed.jpg',
       createdAt: DateTime.now(),
-      publicUrl: 'https://picsum.photos/seed/$seed/400/400',
+      publicUrl: bytes.isEmpty ? 'https://picsum.photos/seed/$seed/400/400' : null,
+      localBytes: bytes.isEmpty ? null : bytes,
       uploaderName: 'Maya R.',
-      caption: caption,
+      caption: (caption?.trim().isEmpty ?? true) ? null : caption!.trim(),
     );
-    _photos.putIfAbsent(eventId, () => []).insert(0, photo);
+    list.insert(0, photo);
     final idx = _photoEvents.indexWhere((e) => e.id == eventId);
     if (idx != -1) {
       final e = _photoEvents[idx];
@@ -177,11 +184,40 @@ class MockRepository implements HubRepository {
         startsAt: e.startsAt,
         coverUrl: e.coverUrl,
         photoCount: e.photoCount + 1,
-        contributorCount: e.contributorCount,
+        contributorCount: e.contributorCount + (firstFromMe ? 1 : 0),
         subtitle: e.subtitle,
         isLive: e.isLive,
       );
     }
+  }
+
+  // ---- Setlist tracker ----
+  @override
+  Stream<List<Setlist>> watchSetlists() => _setlists.stream;
+
+  @override
+  Future<String> saveSetlist(Setlist setlist) async {
+    final id = setlist.id.isEmpty ? 'sl_${DateTime.now().microsecondsSinceEpoch}' : setlist.id;
+    final saved = Setlist(
+      id: id,
+      title: setlist.title,
+      performedAt: setlist.performedAt,
+      ensemble: setlist.ensemble,
+      venue: setlist.venue,
+      notes: setlist.notes,
+      songs: setlist.songs,
+    );
+    _setlists.update((list) {
+      final next = [for (final s in list) if (s.id != id) s, saved];
+      next.sort((a, b) => b.performedAt.compareTo(a.performedAt));
+      return next;
+    });
+    return id;
+  }
+
+  @override
+  Future<void> deleteSetlist(String id) async {
+    _setlists.update((list) => [for (final s in list) if (s.id != id) s]);
   }
 
   @override

@@ -66,6 +66,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         out.add(_Result(Icons.photo_library_outlined, pe.title, 'Photo Drop', Routes.photoDrop));
       }
     }
+    for (final sl in ref.read(setlistsProvider).value ?? const []) {
+      if (match(sl.title) || (sl.ensemble != null && match(sl.ensemble!))) {
+        out.add(_Result(Icons.queue_music, sl.title, 'Setlist${sl.ensemble != null ? ' · ${sl.ensemble}' : ''}',
+            Routes.setlist(sl.id)));
+      }
+      for (final song in sl.songs) {
+        if (match(song.title)) {
+          out.add(_Result(Icons.music_note_outlined, song.title, 'Song · ${sl.title}', Routes.setlist(sl.id)));
+        }
+      }
+    }
     return out;
   }
 
@@ -101,7 +112,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ? const EmptyState(
                     icon: Icons.search,
                     title: 'Search everything',
-                    message: 'Find assignments, grades, events, messages, clubs, and photos.',
+                    message: 'Find assignments, grades, events, messages, clubs, photos, and setlists.',
                   )
                 : results.isEmpty
                     ? EmptyState(
@@ -117,7 +128,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           final r = results[i];
                           return InkWell(
                             onTap: () {
-                              context.go(r.route);
+                              if (r.route.startsWith('/setlist/')) {
+                                context.push(r.route);
+                              } else {
+                                context.go(r.route);
+                              }
                             },
                             borderRadius: BorderRadius.circular(Radii.md),
                             child: Padding(

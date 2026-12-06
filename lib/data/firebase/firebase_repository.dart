@@ -271,16 +271,38 @@ class FirebaseRepository implements HubRepository {
   @override
   Future<void> addPhoto(String eventId, Uint8List bytes, {String? caption}) async {
     await _joinEvent(eventId);
-    final path = '$_photoBucketPrefix/$eventId/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final path = '$_photoBucketPrefix/$eventId/${DateTime.now().microsecondsSinceEpoch}.jpg';
     await _storage.ref(path).putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
     await _db.collection('photo_events').doc(eventId).collection('photos').add({
       'event_id': eventId,
       'uploader_id': currentUserId,
       'storage_path': path,
-      'caption': caption,
+      'caption': (caption?.trim().isEmpty ?? true) ? null : caption!.trim(),
+      'uploader_name': _displayName ?? _email?.split('@').first,
       'created_at': DateTime.now().toUtc().toIso8601String(),
     });
   }
+
+  // ---- Setlist tracker (users/{uid}/setlists, owner-only via rules) ----
+  @override
+  Stream<List<Setlist>> watchSetlists() => _userCol('setlists')
+      .orderBy('performed_at', descending: true)
+      .snapshots()
+      .map((q) => q.docs.map((d) => Setlist.fromMap(_withId(d))).toList());
+
+  @override
+  Future<String> saveSetlist(Setlist setlist) async {
+    final col = _userCol('setlists');
+    final doc = setlist.id.isEmpty ? col.doc() : col.doc(setlist.id);
+    await doc.set({
+      ...setlist.toMap(),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    return doc.id;
+  }
+
+  @override
+  Future<void> deleteSetlist(String id) => _userCol('setlists').doc(id).delete();
 
   // ---- Integrations (status docs; secrets live in Cloud Functions) ----
   @override

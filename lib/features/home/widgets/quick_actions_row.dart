@@ -46,6 +46,8 @@ class QuickActionsRow extends ConsumerWidget {
         return _QuickAction('Inbox', Icons.inbox_outlined, Routes.inbox);
       case 'utah_view':
         return _QuickAction('Utah View', Icons.newspaper_outlined, Routes.utahView);
+      case 'setlists':
+        return _QuickAction('Setlists', Icons.queue_music, Routes.setlists);
       case 'lunch_menu':
         return _QuickAction('Lunch', Icons.restaurant_outlined, null, comingSoon: 'Lunch menu');
       case 'school_map':

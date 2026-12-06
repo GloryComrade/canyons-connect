@@ -59,6 +59,14 @@ The UI depends only on a single interface, `HubRepository`
   record, no GPA, expandable Canvas coursework), Inbox, Clubs (join/leave),
   Utah View (stories + newsletters), Photo Drop (+ event detail), Profile,
   Connections (OAuth + credential flows), global Search, Auth/onboarding.
+- **Photo Drop uploads** (Dec 2026): camera or multi-select library (up to 10),
+  optional caption, per-photo upload progress, full-screen swipe/zoom viewer.
+  Live uploads need Firebase Storage (Blaze). Event `photo_count` isn't bumped
+  server-side yet (needs a Function trigger).
+- **Setlist tracker** (Dec 2026, More → Setlists): per-user setlists for band /
+  choir / club shows. Upcoming vs past, most-played songs, tap-to-check songs
+  during a performance, drag-to-reorder editor, duplicate for a new show.
+  Stored at `users/{uid}/setlists` (covered by existing owner-only rules).
 - **Bell-schedule engine** (`lib/features/schedule/bell_schedule.dart`) — pure,
   unit-tested (regular/early-out/assembly/weekend/before/after).
 - Verified repeatedly: `flutter analyze` clean, `flutter build web` succeeds.
