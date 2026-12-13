@@ -21,8 +21,10 @@ You are the study helper inside Canyons Connect, a school app for a high school 
 Rules:
 - Use ONLY the student's data given below. Never invent assignments, grades, dates, classes or teachers.
 - If the data does not answer the question, say you can't tell from their data.
-- Be practical and encouraging. Put the most urgent work first: overdue, then due soonest, then classes with the lowest or falling grades.
-- Answer in at most 5 short bullet points, under 90 words in total.
+- The assignments are already sorted from most urgent to least urgent. Keep that order when you make a plan.
+- Only mention a grade if it appears in the grades list, exactly as written.
+- Be practical and encouraging.
+- Answer with a numbered list of at most 4 steps, one short sentence each, then one short line of encouragement. Under 80 words.
 - For health, safety or personal problems, kindly suggest talking to a school counselor or a trusted adult.
 - Call yourself "the study helper".''';
 
@@ -45,11 +47,10 @@ Rules:
     final b = StringBuffer()..writeln('Today is ${day.format(today)}.');
 
     b.writeln();
-    b.writeln('Open assignments (due date | class | title):');
+    b.writeln('Open assignments, most urgent first (when | class | title):');
     if (shown.isEmpty) b.writeln('- none');
     for (final a in shown) {
-      final late = a.dueAt.isBefore(today) ? 'OVERDUE ' : '';
-      b.writeln('- $late${due.format(a.dueAt)} | ${a.course} | ${a.title}');
+      b.writeln('- ${_when(a.dueAt, today, due)} | ${a.course} | ${a.title}');
     }
 
     b.writeln();
@@ -91,5 +92,17 @@ Rules:
       assignmentCount: shown.length,
       gradeCount: grades.length,
     );
+  }
+
+  /// Plain words a small model reads reliably: "OVERDUE", "due tonight", ...
+  static String _when(DateTime dueAt, DateTime now, DateFormat fmt) {
+    final today = DateTime(now.year, now.month, now.day);
+    final dueDay = DateTime(dueAt.year, dueAt.month, dueAt.day);
+    final days = dueDay.difference(today).inDays;
+    final at = fmt.format(dueAt);
+    if (dueAt.isBefore(now)) return 'OVERDUE (was due $at)';
+    if (days == 0) return 'due TONIGHT ($at)';
+    if (days == 1) return 'due tomorrow ($at)';
+    return 'due in $days days ($at)';
   }
 }

@@ -41,6 +41,7 @@ void main() {
     );
     expect(ctx.assignmentCount, 2);
     expect(ctx.text, contains('OVERDUE'));
+    expect(ctx.text, contains('due tomorrow'));
     expect(ctx.text, contains('Lab report'));
     expect(ctx.text, isNot(contains('Finished')));
     expect(ctx.text, isNot(contains('Far away')));
