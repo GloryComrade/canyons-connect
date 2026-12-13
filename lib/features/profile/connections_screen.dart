@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/app_config.dart';
+import '../../data/canvas/canvas_token_store.dart';
 import '../../data/providers.dart';
 import '../../design_system/ds.dart';
 import '../../models/models.dart';
@@ -39,8 +41,9 @@ class ConnectionsScreen extends ConsumerWidget {
                       Space.hSm,
                       Expanded(
                         child: Text(
-                          'Connect each app once. Tokens and passwords are encrypted '
-                          'and stored on the server — never on this device.',
+                          'Connect each app once. Passwords are encrypted on the '
+                          'server. A Canvas access token stays in this device\'s '
+                          'secure storage and is never uploaded.',
                           style: AppType.body.copyWith(color: c.textTertiary),
                         ),
                       ),
@@ -97,9 +100,23 @@ class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
           );
       if (result.authorizeUrl != null) {
         await launchUrl(Uri.parse(result.authorizeUrl!), mode: LaunchMode.externalApplication);
+      } else if (accessToken != null) {
+        _snack('Canvas connected. Your assignments are loading in.');
       }
     } catch (e) {
-      _snack('Could not connect: $e');
+      _snack(accessToken != null ? '$e' : 'Could not connect: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _syncNow() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(repositoryProvider).sync(provider: widget.provider);
+      _snack('${widget.provider.label} is up to date');
+    } catch (e) {
+      _snack('$e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -134,6 +151,17 @@ class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  String get _subtitle {
+    final i = widget.integration;
+    final parts = <String>[
+      if (i?.externalAccountId != null && i!.isConnected) i.externalAccountId!,
+      if (i?.detail != null) i!.detail!,
+    ];
+    if (parts.isNotEmpty) return parts.join(' · ');
+    if (widget.provider == IntegrationProvider.canvas) return 'Access token or district OAuth';
+    return widget.provider.isOAuth ? 'Links with OAuth' : 'Links with a secure login';
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -160,11 +188,7 @@ class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
                     Text(widget.provider.label, style: AppType.subtitle.copyWith(color: c.textPrimary)),
                     const SizedBox(height: 2),
                     Text(
-                      widget.provider == IntegrationProvider.canvas
-                          ? 'Access token or district OAuth'
-                          : widget.provider.isOAuth
-                              ? 'Links with OAuth'
-                              : 'Links with a secure login',
+                      _subtitle,
                       style: AppType.body.copyWith(color: c.textTertiary),
                     ),
                   ],
@@ -184,7 +208,8 @@ class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
                   label: 'Sync now',
                   icon: Icons.refresh,
                   size: AppButtonSize.small,
-                  onPressed: _busy ? null : () => ref.read(repositoryProvider).sync(provider: widget.provider),
+                  loading: _busy,
+                  onPressed: _busy ? null : _syncNow,
                 ),
                 Space.hSm,
                 AppButton.tertiary(
@@ -275,7 +300,7 @@ class _CanvasTokenSheetState extends State<_CanvasTokenSheet> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.md + bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -284,13 +309,44 @@ class _CanvasTokenSheetState extends State<_CanvasTokenSheet> {
           Text('Connect Canvas', style: AppType.title.copyWith(color: c.textPrimary)),
           Space.vXs,
           Text(
-            'Paste a Canvas personal access token. It stays in memory for this '
-            'session only — never written to Firestore or disk. After you quit '
-            'the app, reconnect to sync again.',
-            style: AppType.body.copyWith(color: c.textTertiary),
+            'Make a token in Canvas, then paste it here:',
+            style: AppType.body.copyWith(color: c.textSecondary),
+          ),
+          Space.vSm,
+          for (final (n, step) in const [
+            (1, 'Open Canvas and go to Account → Settings.'),
+            (2, 'Scroll to Approved Integrations and tap "+ New Access Token".'),
+            (3, 'Purpose: "Canyons Connect". Leave the expiry blank or pick a date.'),
+            (4, 'Tap Generate Token, copy it, and paste it below.'),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.xs),
+              child: Text('$n. $step', style: AppType.body.copyWith(color: c.textSecondary)),
+            ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppButton.tertiary(
+              label: 'Open Canvas settings',
+              icon: Icons.open_in_new,
+              size: AppButtonSize.small,
+              onPressed: () => launchUrl(
+                Uri.parse('${AppConfig.canvasBaseUrl}/profile/settings'),
+                mode: LaunchMode.externalApplication,
+              ),
+            ),
           ),
           Space.vMd,
           _Field(controller: _token, label: 'Personal access token', obscure: true),
+          Space.vSm,
+          Text(
+            CanvasTokenStore.instance.persists
+                ? 'Saved only in this device\'s secure storage (Keychain on Apple '
+                    'devices). It is never uploaded. Disconnect to erase it; you can '
+                    'also delete the token in Canvas any time.'
+                : 'Kept in memory for this browser tab only, never uploaded or saved. '
+                    'Canvas may block browsers; the iPhone, Mac and Windows apps work best.',
+            style: AppType.label.copyWith(color: c.textTertiary),
+          ),
           Space.vLg,
           AppButton(
             label: 'Connect',

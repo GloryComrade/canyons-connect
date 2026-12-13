@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../models/models.dart';
+import '../canvas/canvas_api.dart';
 import '../canvas/canvas_token_store.dart';
 import '../hub_repository.dart';
 import 'reactive_store.dart';
@@ -25,6 +26,32 @@ class MockRepository implements HubRepository {
     _photoEvents = List.of(data.photoEvents);
     _photos = {for (final e in data.photos.entries) e.key: List.of(e.value)};
     _setlists = ReactiveStore(data.setlists);
+    _sampleCanvasAssignments = [
+      for (final a in data.assignments) if (a.source == AssignmentSource.canvas) a
+    ];
+    _sampleCanvasEvents = [
+      for (final e in data.events) if (e.source == EventSource.canvas) e
+    ];
+    // A Canvas token saved on a previous launch: show real Canvas work again.
+    if (CanvasTokenStore.instance.hasToken) {
+      _syncCanvas(CanvasTokenStore.instance.token!).catchError((_) {});
+    } else {
+      // Sample Canvas work is shown, but Canvas starts unlinked so the
+      // "Connect with access token" button is right there to try.
+      _integrations.update((list) => [
+            for (final i in list)
+              if (i.provider == IntegrationProvider.canvas)
+                Integration(
+                  id: i.id,
+                  userId: i.userId,
+                  provider: i.provider,
+                  status: IntegrationStatus.notConnected,
+                  detail: 'Showing sample assignments',
+                )
+              else
+                i
+          ]);
+    }
   }
 
   @override
@@ -44,6 +71,8 @@ class MockRepository implements HubRepository {
   late final List<PhotoEvent> _photoEvents;
   late final Map<String, List<Photo>> _photos;
   late final ReactiveStore<List<Setlist>> _setlists;
+  late final List<Assignment> _sampleCanvasAssignments;
+  late final List<CalendarEvent> _sampleCanvasEvents;
 
   Future<T> _delayed<T>(T value) =>
       Future.delayed(const Duration(milliseconds: 220), () => value);
@@ -253,49 +282,113 @@ class MockRepository implements HubRepository {
     Map<String, String>? credentials,
     String? accessToken,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 600));
-    // Canvas PAT path: accept any non-empty token and mark connected without
-    // storing the token (mock has no secrets store).
+    // Canvas PAT path: this is real even in demo mode. The token is checked
+    // against Canvas, saved in the OS secure store, and the student's real
+    // assignments replace the sample Canvas ones.
     if (provider == IntegrationProvider.canvas && accessToken != null) {
-      if (accessToken.trim().isEmpty) {
-        throw ArgumentError('Canvas access token is required');
-      }
+      final token = accessToken.trim();
+      if (token.isEmpty) throw ArgumentError('Canvas access token is required');
+      final user = await CanvasApi(accessToken: token).verify();
+      await CanvasTokenStore.instance.save(token);
+      await _syncCanvas(token, accountName: user.name);
+      return const ConnectResult.connected();
+    }
+    await Future.delayed(const Duration(milliseconds: 600));
+    _setIntegration(provider, status: IntegrationStatus.connected);
+    return const ConnectResult.connected();
+  }
+
+  void _setIntegration(
+    IntegrationProvider provider, {
+    required IntegrationStatus status,
+    String? detail,
+    String? accountName,
+  }) {
+    if (!_integrations.value.any((i) => i.provider == provider)) {
+      _integrations.update((list) => [
+            ...list,
+            Integration(userId: currentUserId, provider: provider, status: status),
+          ]);
     }
     _integrations.update((list) => [
           for (final i in list)
             if (i.provider == provider)
               i.copyWith(
-                status: IntegrationStatus.connected,
+                status: status,
                 lastSyncedAt: DateTime.now(),
-                detail: provider == IntegrationProvider.canvas && accessToken != null
-                    ? 'Connected with access token'
-                    : i.detail,
+                detail: detail,
+                externalAccountId: accountName,
               )
             else
               i
         ]);
-    // Ensure a row exists even if it wasn't pre-seeded.
-    if (!_integrations.value.any((i) => i.provider == provider)) {
-      _integrations.update((list) => [
-            ...list,
-            Integration(
-              userId: currentUserId,
-              provider: provider,
-              status: IntegrationStatus.connected,
-              lastSyncedAt: DateTime.now(),
-              detail: provider == IntegrationProvider.canvas && accessToken != null
-                  ? 'Connected with access token'
-                  : null,
-            ),
-          ]);
+  }
+
+  /// Pulls the student's real Canvas assignments and swaps them in for the
+  /// sample Canvas assignments and calendar items.
+  Future<void> _syncCanvas(String token, {String? accountName}) async {
+    final api = CanvasApi(accessToken: token);
+    final List<Assignment> real;
+    try {
+      accountName ??= (await api.verify()).name;
+      real = await api.fetchAssignments(userId: currentUserId);
+    } on CanvasAuthException {
+      _setIntegration(IntegrationProvider.canvas, status: IntegrationStatus.needsReconnect);
+      rethrow;
     }
-    return const ConnectResult.connected();
+    _replaceCanvas(real, [
+      for (final a in real)
+        CalendarEvent(
+          id: 'ev_${a.id}',
+          userId: currentUserId,
+          source: EventSource.canvas,
+          title: '${a.title} due',
+          startsAt: a.dueAt,
+          type: 'assignment',
+          url: a.url,
+        ),
+    ]);
+    _setIntegration(
+      IntegrationProvider.canvas,
+      status: IntegrationStatus.connected,
+      detail: '${real.length} assignments synced',
+      accountName: accountName,
+    );
+  }
+
+  void _replaceCanvas(List<Assignment> assignments, List<CalendarEvent> events) {
+    _assignments.update((list) => [
+          for (final a in list)
+            if (a.source != AssignmentSource.canvas) a,
+          ...assignments,
+        ]..sort((a, b) => a.dueAt.compareTo(b.dueAt)));
+    _events.update((list) => [
+          for (final e in list)
+            if (e.source != EventSource.canvas) e,
+          ...events,
+        ]..sort((a, b) => a.startsAt.compareTo(b.startsAt)));
   }
 
   @override
   Future<void> disconnect(IntegrationProvider provider) async {
     if (provider == IntegrationProvider.canvas) {
-      CanvasTokenStore.instance.clear();
+      await CanvasTokenStore.instance.clear();
+      // Drop the student's real Canvas data and go back to the samples.
+      _replaceCanvas(_sampleCanvasAssignments, _sampleCanvasEvents);
+      _integrations.update((list) => [
+            for (final i in list)
+              if (i.provider == provider)
+                Integration(
+                  id: i.id,
+                  userId: i.userId,
+                  provider: provider,
+                  status: IntegrationStatus.notConnected,
+                  detail: 'Showing sample assignments',
+                )
+              else
+                i
+          ]);
+      return;
     }
     _integrations.update((list) => [
           for (final i in list)
@@ -308,8 +401,18 @@ class MockRepository implements HubRepository {
 
   @override
   Future<void> sync({IntegrationProvider? provider}) async {
+    final wantsCanvas = provider == null || provider == IntegrationProvider.canvas;
+    if (wantsCanvas && CanvasTokenStore.instance.hasToken) {
+      await _syncCanvas(CanvasTokenStore.instance.token!);
+      if (provider == IntegrationProvider.canvas) return;
+    }
     await Future.delayed(const Duration(milliseconds: 500));
-    _integrations.update((list) =>
-        [for (final i in list) i.copyWith(lastSyncedAt: DateTime.now())]);
+    _integrations.update((list) => [
+          for (final i in list)
+            if (i.provider == IntegrationProvider.canvas && CanvasTokenStore.instance.hasToken)
+              i
+            else
+              i.copyWith(lastSyncedAt: DateTime.now())
+        ]);
   }
 }

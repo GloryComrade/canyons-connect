@@ -107,6 +107,7 @@ Project: **`canyons-connect-dbd53c`**
 
 ### Sync implementation status
 - **Canvas** sync (REST) is implemented in `firebase/functions/src/sync.ts`.
+- **Canvas personal access token** (no district key needed): on-device sync, token in the OS keychain. See `docs/CANVAS-ACCESS-TOKEN.md`.
 - Skyward / ManageBac / GroupMe / ParentSquare / Clubs are **scaffolded with the
   exact wiring + TODOs** — need provider credentials/approvals.
 
