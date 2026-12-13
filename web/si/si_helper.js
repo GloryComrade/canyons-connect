@@ -2,7 +2,9 @@
 // browser with WebLLM (WebGPU). No server, no API key; the student's data
 // never leaves the device. The 6 MB WebLLM bundle is only fetched when the
 // student turns the helper on.
-const MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const DEFAULT_MODEL = "Llama-3.2-3B-Instruct-q4f16_1-MLC";
+// For testing other models: add ?si_model=<WebLLM model id> to the URL.
+const MODEL = new URLSearchParams(location.search).get("si_model") || DEFAULT_MODEL;
 
 let engine = null;
 let enginePromise = null;

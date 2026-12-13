@@ -256,7 +256,7 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
           Space.vSm,
           Text(
             'Ask what to do first, and the helper answers from your own due dates and '
-            'grades. The first start downloads a small open model (about 1 GB) '
+            'grades. The first start downloads a small open model (about 2 GB) '
             'that stays on this computer.',
             style: AppType.body.copyWith(color: c.textSecondary),
           ),

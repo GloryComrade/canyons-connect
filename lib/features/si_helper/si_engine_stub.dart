@@ -6,7 +6,7 @@ class SiEngine {
 
   bool get isSupported => false;
   bool get isLoaded => false;
-  String get modelName => 'Qwen2.5 1.5B Instruct';
+  String get modelName => 'Llama 3.2 3B Instruct';
 
   Future<void> load(void Function(SiLoadProgress) onProgress) async {
     throw UnsupportedError('The study helper runs in the web app.');
