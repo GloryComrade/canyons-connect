@@ -1,0 +1,15 @@
+/// On-device SI engine used by the study helper.
+///
+/// On the web this talks to `web/si/si_helper.js`, which runs an open model
+/// (Qwen2.5 1.5B Instruct) in the browser with WebLLM and WebGPU. Nothing is
+/// sent to a server. Other platforms get a stub that reports "not supported".
+library;
+
+export 'si_engine_stub.dart' if (dart.library.js_interop) 'si_engine_web.dart';
+
+/// Loading progress for the one-time model download / start-up.
+class SiLoadProgress {
+  const SiLoadProgress(this.fraction, this.text);
+  final double fraction;
+  final String text;
+}
