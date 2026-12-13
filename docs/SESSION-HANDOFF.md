@@ -1,6 +1,6 @@
 # Canyons Connect — Session Handoff
 
-_Last updated: 2026-10-25_
+_Last updated: 2026-12-13_
 
 Read this first when picking the project up on another machine or in a new
 session. It captures the full state, what's live, what's pending, the
@@ -88,6 +88,11 @@ Project: **`canyons-connect-dbd53c`**
 - Client-side profile creation added (works even before Cloud Functions exist).
 
 ### ⏳ Pending (need the Firebase console / Blaze billing — only you can do)
+
+> **Current step-by-step: [docs/DEPLOY.md](DEPLOY.md)** — 3 console clicks, then
+> `scripts/deploy.sh all` (Mac) or `scripts\deploy.ps1 all` (Windows).
+> Functions now run on Node 22 (Node 20 was shut down 2026-10-30).
+
 1. **Enable a sign-in provider** — [Authentication → Get started](https://console.firebase.google.com/project/canyons-connect-dbd53c/authentication/providers)
    → turn on **Google** (and/or Email/Password). _Required before anyone can
    sign in live._ (The free tier can't enable this via API.)
