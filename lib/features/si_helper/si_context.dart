@@ -47,14 +47,14 @@ Rules:
     final b = StringBuffer()..writeln('Today is ${day.format(today)}.');
 
     b.writeln();
-    b.writeln('Open assignments, most urgent first (when | class | title):');
+    b.writeln('Open assignments, most urgent first:');
     if (shown.isEmpty) b.writeln('- none');
     for (final a in shown) {
-      b.writeln('- ${_when(a.dueAt, today, due)} | ${a.course} | ${a.title}');
+      b.writeln('- ${a.title} (${a.course}), ${_when(a.dueAt, today, due)}');
     }
 
     b.writeln();
-    b.writeln('Current grades (class | grade | change since last update):');
+    b.writeln('Current grades:');
     if (grades.isEmpty) b.writeln('- none');
     for (final g in grades) {
       final pct = g.percent != null ? ' ${g.percent!.toStringAsFixed(1)}%' : '';
@@ -62,7 +62,7 @@ Rules:
       final change = d == null || d.abs() < 0.05
           ? 'no change'
           : '${d > 0 ? 'up' : 'down'} ${d.abs().toStringAsFixed(1)} points';
-      b.writeln('- ${g.course} | ${g.letterGrade}$pct | $change');
+      b.writeln('- ${g.course}: ${g.letterGrade}$pct, $change');
     }
 
     final withPct = grades.where((g) => g.percent != null).toList()
@@ -88,9 +88,9 @@ Rules:
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
     if (soon.isNotEmpty) {
       b.writeln();
-      b.writeln('Events this week (date | event):');
+      b.writeln('Events this week:');
       for (final e in soon.take(10)) {
-        b.writeln('- ${due.format(e.startsAt)} | ${e.title}');
+        b.writeln('- ${e.title}, ${due.format(e.startsAt)}');
       }
     }
 
@@ -107,9 +107,9 @@ Rules:
     final dueDay = DateTime(dueAt.year, dueAt.month, dueAt.day);
     final days = dueDay.difference(today).inDays;
     final at = fmt.format(dueAt);
-    if (dueAt.isBefore(now)) return 'OVERDUE (was due $at)';
-    if (days == 0) return 'due TONIGHT ($at)';
-    if (days == 1) return 'due tomorrow ($at)';
-    return 'due in $days days ($at)';
+    if (dueAt.isBefore(now)) return 'OVERDUE, was due $at';
+    if (days == 0) return 'due TONIGHT, $at';
+    if (days == 1) return 'due tomorrow, $at';
+    return 'due in $days days, $at';
   }
 }

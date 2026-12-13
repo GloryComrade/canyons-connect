@@ -45,6 +45,6 @@ void main() {
     expect(ctx.text, contains('Lab report'));
     expect(ctx.text, isNot(contains('Finished')));
     expect(ctx.text, isNot(contains('Far away')));
-    expect(ctx.text, contains('B+ 88.0% | up 3.0 points'));
+    expect(ctx.text, contains('AP Chemistry: B+ 88.0%, up 3.0 points'));
   });
 }
