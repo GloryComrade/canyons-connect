@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Canyons Connect · SI Challenge video</title>
+<style>
+  :root {
+    --bg: #060a15; --bg2: #0d1530; --panel: #111b36; --line: #22305a;
+    --accent: #60a5fa; --accent-2: #2563eb; --accent-soft: rgba(96,165,250,.16);
+    --text: #eef3ff; --muted: #9db0d6; --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; inset: 0; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 78% 112%, rgba(37,99,235,.28), transparent 60%),
+      radial-gradient(900px 600px at 8% -10%, rgba(96,165,250,.12), transparent 60%),
+      linear-gradient(180deg, #050913 0%, #0a1129 100%); }
+  /* faint stars: the "midnight" theme */
+  #stage::before { content: ''; position: absolute; inset: 0; opacity: .55;
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 22%, #fff8 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 32% 68%, #fff6 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 56% 14%, #fff7 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 71% 41%, #fff5 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 88% 77%, #fff6 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 42% 88%, #fff4 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 94% 12%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 50%, #fff5 50%, transparent 51%);
+  }
+  .shot { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform, filter; }
+
+  /* ---------- overlays ---------- */
+  #progress { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(255,255,255,.08); z-index: 50; }
+  #progress .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  #progress .tick { position: absolute; top: 0; width: 3px; height: 6px; background: var(--bg); }
+  #label { position: absolute; left: 64px; top: 34px; z-index: 50; display: flex; align-items: center; gap: 14px;
+    font-size: 22px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  #label .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+  #label .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+  #subs { position: absolute; left: 0; right: 0; bottom: 34px; z-index: 60; display: flex; justify-content: center; pointer-events: none; }
+  #subs span { max-width: 1560px; text-align: center; font-size: 44px; line-height: 1.25; font-weight: 600; color: #fff;
+    background: rgba(4,8,20,.78); padding: 12px 28px 14px; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  #subs span:empty { display: none; }
+
+  /* ---------- shared scene pieces ---------- */
+  .h-kicker { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .h-title { font-size: 76px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+  .muted { color: var(--muted); }
+  .src { font-size: 26px; color: var(--muted); }
+  .src b { color: var(--text); font-weight: 600; }
+  .card { background: linear-gradient(180deg, rgba(23,35,70,.92), rgba(14,22,46,.92)); border: 1px solid var(--line);
+    border-radius: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .pill { display: inline-flex; align-items: center; gap: 12px; background: var(--accent); color: #06122e; font-weight: 800;
+    border-radius: 999px; padding: 12px 26px; font-size: 30px; }
+  .tag { display: inline-block; border: 2px dashed var(--warn); color: var(--warn); border-radius: 999px; padding: 6px 18px; font-size: 24px; font-weight: 700; letter-spacing: .05em; }
+
+  @keyframes inUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  @keyframes inLeft { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: none; } }
+  @keyframes inRight { from { opacity: 0; transform: translateX(60px) rotate(1deg); } to { opacity: 1; transform: rotate(-1.5deg); } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.85); } 70% { opacity: 1; transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(96,165,250,.0), 0 20px 60px rgba(0,0,0,.35); } 50% { box-shadow: 0 0 0 10px rgba(96,165,250,.18), 0 20px 60px rgba(0,0,0,.35); } }
+  @keyframes drift1 { from { transform: translate(0,0) rotate(-3deg); } to { transform: translate(-40px,-24px) rotate(-6deg); } }
+  @keyframes drift2 { from { transform: translate(0,0) rotate(2deg); } to { transform: translate(44px,-20px) rotate(5deg); } }
+  @keyframes drift3 { from { transform: translate(0,0) rotate(-1deg); } to { transform: translate(10px,36px) rotate(-4deg); } }
+  @keyframes kenburns { from { transform: scale(1.04); } to { transform: scale(1.13); } }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .a { animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+
+  /* ---------- evidence ---------- */
+  .evidence .left { position: absolute; left: 130px; top: 230px; width: 760px; }
+  .evidence .big { font-size: 210px; font-weight: 900; letter-spacing: -.04em; line-height: .95; color: var(--accent); }
+  .evidence .big small { font-size: 120px; color: var(--text); font-weight: 800; }
+  .evidence .what { font-size: 58px; font-weight: 700; line-height: 1.15; margin-top: 28px; }
+  .evidence .src { margin-top: 40px; }
+  .evidence .paper { position: absolute; right: 120px; top: 170px; width: 860px; padding: 14px; background: #fff; border-radius: 14px; transform: rotate(-1.5deg);
+    box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .evidence .paper img { width: 100%; display: block; border-radius: 6px; }
+  .evidence .hl { position: absolute; left: 14px; top: 316px; width: 380px; height: 162px; border: 5px solid var(--accent-2); border-radius: 10px;
+    background: rgba(37,99,235,.10); }
+
+  /* ---------- scattered apps ---------- */
+  .scattered .who { position: absolute; left: 860px; top: 400px; width: 200px; text-align: center; }
+  .scattered .who svg { width: 170px; height: 170px; }
+  .scattered .who div { font-size: 32px; font-weight: 700; margin-top: 8px; }
+  .scattered .app { position: absolute; width: 470px; padding: 30px 34px; }
+  .scattered .app .t { font-size: 44px; font-weight: 800; }
+  .scattered .app .s { font-size: 30px; color: var(--muted); margin-top: 6px; }
+  .scattered .app .bang { position: absolute; right: -16px; top: -16px; width: 54px; height: 54px; border-radius: 50%; background: #ef4444; color: #fff;
+    font-weight: 900; font-size: 34px; display: grid; place-items: center; }
+  .scattered .cap { position: absolute; left: 0; right: 0; bottom: 150px; text-align: center; font-size: 40px; color: var(--muted); }
+  .scattered svg.lines { position: absolute; inset: 0; }
+  .scattered svg.lines path { stroke: #3a4f86; stroke-width: 4; stroke-dasharray: 12 12; fill: none; }
+
+  /* ---------- title ---------- */
+  .title .wrap { position: absolute; left: 160px; top: 260px; right: 160px; }
+  .title .mark { width: 120px; height: 120px; border-radius: 30px; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; box-shadow: 0 0 60px rgba(96,165,250,.45); }
+  .title .name { font-size: 150px; font-weight: 900; letter-spacing: -.035em; margin-top: 40px; line-height: 1; }
+  .title .bar { width: 260px; height: 10px; border-radius: 6px; background: var(--accent); margin: 40px 0 34px; transform-origin: left; }
+  .title .tag-line { font-size: 52px; color: var(--muted); font-weight: 500; }
+  .title .by { font-size: 36px; margin-top: 60px; color: var(--text); font-weight: 600; }
+  .title .by span { color: var(--accent); }
+  .title .wrap { top: 190px; }
+  .title .chips { margin-top: 44px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .title .chips .lbl { font-size: 30px; color: var(--muted); margin-right: 6px; }
+  .title .chips .chip { font-size: 32px; font-weight: 700; padding: 12px 26px; border-radius: 40px; border: 2px solid var(--accent); color: var(--text); background: rgba(96,165,250,.12); }
+
+  /* ---------- footage ---------- */
+  .footage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .footage .vid { position: absolute; inset: 0; }
+  .footage .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,8,20,.55) 0%, rgba(4,8,20,.0) 30%, rgba(4,8,20,.0) 55%, rgba(4,8,20,.75) 100%); }
+  .footage .cap { position: absolute; left: 64px; top: 96px; }
+  .footage .credit { position: absolute; right: 40px; top: 30px; font-size: 20px; color: rgba(255,255,255,.75); }
+
+  /* ---------- demo ---------- */
+  .demo .win { position: absolute; left: 240px; top: 82px; width: 1440px; height: 844px; border-radius: 16px; overflow: hidden;
+    background: #1a1d24; box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 0 1px #2b3350; }
+  .demo .bar { height: 34px; background: #20242e; display: flex; align-items: center; padding: 0 16px; gap: 9px; }
+  .demo .bar i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  .demo .bar .url { margin-left: 22px; flex: 0 0 560px; height: 22px; border-radius: 6px; background: #12151c; color: #9aa4b8; font-size: 14px;
+    display: flex; align-items: center; padding: 0 12px; }
+  .demo .vp { position: absolute; left: 0; top: 34px; width: 1440px; height: 810px; overflow: hidden; background: #121212; }
+  .demo .vp video { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+  .demo .lab { position: absolute; left: 170px; top: 840px; z-index: 5; }
+  .demo .lab .pill { font-size: 34px; box-shadow: 0 12px 40px rgba(37,99,235,.45); }
+
+  /* ---------- flow ---------- */
+  .flow .head { position: absolute; left: 130px; top: 130px; }
+  .flow .row { position: absolute; left: 110px; right: 110px; top: 380px; display: flex; justify-content: space-between; align-items: center; }
+  .flow .node { width: 330px; height: 330px; padding: 34px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+  .flow .node .ic { position: absolute; top: 34px; left: 34px; width: 92px; height: 92px; border-radius: 22px; background: var(--accent-soft); display: grid; place-items: center; }
+  .flow .node .t { font-size: 40px; font-weight: 800; line-height: 1.1; }
+  .flow .node .s { font-size: 26px; color: var(--muted); margin-top: 8px; }
+  .flow .node.si { background: linear-gradient(160deg, #1d3a8a, #10204d); border-color: var(--accent); }
+  .flow .arrow { width: 110px; height: 40px; }
+  .flow .arrow path { stroke: var(--accent); stroke-width: 6; fill: none; stroke-dasharray: 400; }
+  .flow .dim { opacity: .28 !important; }
+
+  /* ---------- stack ---------- */
+  .stack .head { position: absolute; left: 130px; top: 130px; }
+  .stack .layers { position: absolute; left: 130px; top: 330px; width: 1120px; }
+  .stack .layer { height: 118px; margin-bottom: 18px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; }
+  .stack .layer .t { font-size: 42px; font-weight: 800; }
+  .stack .layer .s { font-size: 28px; color: var(--muted); }
+  .stack .layer.model { background: linear-gradient(90deg, #1d3a8a, #132552); border-color: var(--accent); }
+  .stack .side { position: absolute; right: 130px; top: 360px; width: 470px; display: flex; flex-direction: column; gap: 22px; }
+  .stack .side .card { padding: 26px 30px; font-size: 34px; font-weight: 700; display: flex; align-items: center; gap: 18px; }
+  .stack .side .card b { color: var(--accent); font-size: 40px; }
+
+  /* ---------- timeline ---------- */
+  .timeline .head { position: absolute; left: 130px; top: 130px; }
+  .timeline .track { position: absolute; left: 170px; right: 170px; top: 520px; height: 8px; background: #26345f; border-radius: 4px; }
+  .timeline .track .f { position: absolute; inset: 0; background: var(--accent); border-radius: 4px; transform-origin: left; }
+  .timeline .ev { position: absolute; top: 470px; width: 300px; margin-left: -150px; text-align: center; }
+  .timeline .ev .d { width: 104px; height: 104px; margin: 0 auto; border-radius: 50%; background: #10204d; border: 6px solid var(--accent); display: grid; place-items: center;
+    font-size: 40px; font-weight: 900; color: var(--accent); }
+  .timeline .ev .t { font-size: 32px; font-weight: 800; margin-top: 26px; line-height: 1.15; }
+  .timeline .ev .s { font-size: 25px; color: var(--muted); margin-top: 8px; line-height: 1.2; }
+  .timeline .ev.hard .d { border-color: var(--warn); color: var(--warn); }
+
+  /* ---------- testers ---------- */
+  .testers .big { position: absolute; left: 130px; top: 200px; font-size: 340px; font-weight: 900; color: var(--accent); letter-spacing: -.05em; line-height: 1; }
+  .testers .what { position: absolute; left: 140px; top: 590px; font-size: 62px; font-weight: 800; width: 900px; line-height: 1.1; }
+  .testers .src { position: absolute; left: 142px; top: 760px; }
+  .testers .people { position: absolute; right: 230px; top: 170px; width: 480px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .testers .people svg { width: 100%; height: auto; }
+  .testers .next { position: absolute; right: 150px; top: 720px; width: 640px; padding: 26px 30px; font-size: 34px; font-weight: 700; border: 3px dashed var(--accent); border-radius: 22px; color: var(--text); }
+  .testers .next span { color: var(--accent); }
+
+  /* ---------- cards ---------- */
+  .cards .head { position: absolute; left: 130px; top: 130px; }
+  .cards .grid { position: absolute; left: 130px; right: 130px; top: 320px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .cards .c { height: 470px; padding: 40px 34px; display: flex; flex-direction: column; }
+  .cards .c .ic { width: 96px; height: 96px; border-radius: 24px; background: var(--accent-soft); display: grid; place-items: center; margin-bottom: 40px; }
+  .cards .c .t { font-size: 46px; font-weight: 900; }
+  .cards .c .s { font-size: 32px; color: var(--muted); margin-top: 16px; line-height: 1.25; }
+  .cards .c.on { border-color: var(--accent); background: linear-gradient(180deg, #1b3577, #10204d); }
+
+  /* ---------- goals / measure / compare ---------- */
+  .goals .head, .measure .head, .compare .head { position: absolute; left: 130px; top: 130px; display: flex; align-items: center; gap: 28px; }
+  .goals .row { position: absolute; left: 130px; right: 130px; top: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .goals .g { padding: 54px 50px; height: 420px; display: flex; flex-direction: column; justify-content: space-between; }
+  .goals .g .t { font-size: 64px; font-weight: 900; line-height: 1.08; }
+  .goals .g .arrow { font-size: 120px; color: var(--accent); font-weight: 900; line-height: 1; }
+  .measure .cols { position: absolute; left: 230px; right: 230px; top: 330px; display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 20px; }
+  .measure .m { padding: 44px; height: 460px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .measure .m .t { font-size: 44px; font-weight: 900; }
+  .measure .m .q { font-size: 30px; color: var(--muted); }
+  .measure .m .bars { display: flex; align-items: flex-end; justify-content: center; gap: 22px; height: 170px; }
+  .measure .m .bars i { width: 56px; border: 3px dashed #4a5f99; border-radius: 10px 10px 0 0; display: block; }
+  .measure .m .qm { font-size: 90px; font-weight: 900; color: var(--accent); line-height: 1; }
+  .measure .mid { font-size: 90px; color: var(--accent); text-align: center; font-weight: 900; }
+  .compare .table { position: absolute; left: 130px; right: 130px; top: 330px; display: grid; grid-template-columns: 420px 1fr 1fr; gap: 22px; }
+  .compare .cell { padding: 28px 32px; font-size: 36px; font-weight: 700; display: flex; align-items: center; min-height: 128px; }
+  .compare .rowh { color: var(--muted); font-size: 32px; font-weight: 700; }
+  .compare .colh { font-size: 36px; font-weight: 900; justify-content: center; text-align: center; }
+  .compare .ours { border-color: var(--accent); background: linear-gradient(180deg, #1b3577, #10204d); }
+  .compare .ours.colh { color: var(--accent); }
+
+  /* ---------- closing ---------- */
+  .closing .wrap { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
+  .closing .mark { width: 110px; height: 110px; border-radius: 28px; margin: 0 auto; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; box-shadow: 0 0 60px rgba(96,165,250,.45); }
+  .closing .name { font-size: 120px; font-weight: 900; letter-spacing: -.03em; margin-top: 34px; }
+  .closing .line { font-size: 54px; color: var(--muted); margin-top: 18px; font-weight: 600; }
+  .closing .line b { color: var(--accent); }
+  .closing .link { margin-top: 56px; }
+  .closing .link .pill { font-size: 44px; padding: 18px 40px; }
+  .closing .by { font-size: 32px; margin-top: 40px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="progress"><div class="fill"></div></div>
+<div id="label"><span class="dot"></span><span class="num"></span><span class="ttl"></span></div>
+<div id="subs"><span></span></div>
+
+<script>
+const SPARK = (s = 64, c = '#fff') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" opacity=".8"/></svg>`;
+const ICON = {
+  list: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="#60a5fa"/><circle cx="4.5" cy="12" r="1.3" fill="#60a5fa"/><circle cx="4.5" cy="18" r="1.3" fill="#60a5fa"/></svg>`,
+  note: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg>`,
+  check: `<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l2 2 3-3M4 14l2 2 3-3M12 8h8M12 15h8"/></svg>`,
+  lock: `<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>`,
+  target: `<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#60a5fa"/></svg>`,
+  eye: `<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  heart: `<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0112 7.4 4.2 4.2 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/></svg>`,
+  person: (c = '#60a5fa', o = 1) => `<svg viewBox="0 0 40 52"><circle cx="20" cy="13" r="10" fill="${c}" opacity="${o}"/><path d="M2 52c0-11 8-19 18-19s18 8 18 19z" fill="${c}" opacity="${o}"/></svg>`,
+};
+const d = (s) => `animation-delay:${s}s`;
+const A = (name, dur, delay, extra = '') => `class="a ${extra}" style="animation-name:${name};animation-duration:${dur}s;${d(delay)}"`;
+
+// ---------- scene builders: return inner HTML for a shot ----------
+const SCENES = {
+  evidence: () => `
+    <div class="left">
+      <div ${A('inUp', .8, .1)}><div class="big">7 <small>in</small> 10</div></div>
+      <div class="what" ${A('inUp', .8, .45, '')}>teens feel pressure to get good grades</div>
+      <div class="src" ${A('fadeIn', .8, 1.0)}><b>Pew Research Center, 2025</b><br>68% of U.S. teens ages 13 to 17</div>
+    </div>
+    <div class="paper" ${A('inRight', 1.0, .3)}>
+      <img src="assets/evidence/pew-crop.png">
+      <div class="hl" ${A('pop', .6, 1.4)}></div>
+    </div>`,
+  scattered: () => `
+    <svg class="lines" viewBox="0 0 1920 1080"><path ${A('fadeIn', .6, .6)} d="M930 470 C 760 380, 600 330, 520 300"/><path ${A('fadeIn', .6, .8)} d="M990 470 C 1160 380, 1300 330, 1400 300"/><path ${A('fadeIn', .6, 1.0)} d="M960 600 C 960 680, 960 700, 960 730"/></svg>
+    <div class="who" ${A('pop', .6, 0)}>${ICON.person('#9db0d6')}<div>One student</div></div>
+    <div style="position:absolute;left:130px;top:190px"><div class="card app" ${A('inUp', .7, .3)}><div style="animation:drift1 6s linear both" class="a"><div class="t">Homework</div><div class="s">in Canvas</div></div><div class="bang">!</div></div></div>
+    <div style="position:absolute;left:1320px;top:190px"><div class="card app" ${A('inUp', .7, .5)}><div style="animation:drift2 6s linear both" class="a"><div class="t">Grades</div><div class="s">in Skyward</div></div><div class="bang">!</div></div></div>
+    <div style="position:absolute;left:725px;top:730px"><div class="card app" ${A('inUp', .7, .7)}><div style="animation:drift3 6s linear both" class="a"><div class="t">News &amp; photos</div><div class="s">in other apps</div></div><div class="bang">!</div></div></div>`,
+  title: () => `
+    <div class="wrap">
+      <div class="mark" ${A('pop', .7, .05)}>${SPARK(70)}</div>
+      <div class="name" ${A('inUp', .8, .2)}>Canyons Connect</div>
+      <div class="bar" ${A('grow', .8, .55)}></div>
+      <div class="tag-line" ${A('inUp', .8, .7)}>One app for a student's whole school life, with an SI study helper.</div>
+      <div class="by" ${A('fadeIn', .8, 1.1)}>Created by <span>Ryan Cheng</span> &amp; <span>John Hogan</span> · Grade 11</div>
+      <div class="chips"><span class="lbl" ${A('fadeIn', .6, 1.6)}>Brings together</span>${['Canvas','Skyward','The Utah View','Photo Drop','Setlists'].map((t,i)=>`<span class="chip" ${A('pop', .5, 1.8 + i*.18)}>${t}</span>`).join('')}</div>
+    </div>`,
+  flow: (s) => {
+    const two = s.step >= 2;
+    const n1 = two ? 'dim' : '', n2 = two ? 'dim' : '';
+    const late = two ? 0 : 99;
+    return `
+    <div class="head"><div class="h-kicker" ${A('fadeIn', .6, 0)}>Data flow</div><div class="h-title" ${A('inUp', .7, .1)}>How the SI works</div></div>
+    <div class="row">
+      <div class="card node ${n1}" ${A('inUp', .7, two ? 0 : .3)}><div class="ic">${ICON.list}</div><div class="t">Your homework &amp; grades</div><div class="s">from the app</div></div>
+      <svg class="arrow ${n1}" viewBox="0 0 110 40"><path ${A('draw', .8, two ? 0 : 1.0)} d="M5 20 H95 M80 6 L98 20 L80 34"/></svg>
+      <div class="card node ${n2}" ${A('inUp', .7, two ? 0 : 1.4)}><div class="ic">${ICON.note}</div><div class="t">A short note</div><div class="s">only your own data</div></div>
+      <svg class="arrow" viewBox="0 0 110 40" style="${two ? '' : 'opacity:.15'}"><path ${A('draw', .8, two ? .2 : late)} d="M5 20 H95 M80 6 L98 20 L80 34"/></svg>
+      <div class="card node si" style="${two ? '' : 'opacity:.25'}" ${two ? A('glow', 1.6, .4) : ''}><div class="ic">${SPARK(56, '#60a5fa')}</div><div class="t">SI on your laptop</div><div class="s">reads the note</div></div>
+      <svg class="arrow" viewBox="0 0 110 40" style="${two ? '' : 'opacity:.15'}"><path ${A('draw', .8, two ? 1.1 : late)} d="M5 20 H95 M80 6 L98 20 L80 34"/></svg>
+      <div class="card node" style="${two ? '' : 'opacity:.25'}" ${two ? A('pop', .7, 1.6) : ''}><div class="ic">${ICON.check}</div><div class="t">Your plan</div><div class="s">most urgent first</div></div>
+    </div>`;
+  },
+  stack: () => `
+    <div class="head"><div class="h-kicker" ${A('fadeIn', .6, 0)}>The technology</div><div class="h-title" ${A('inUp', .7, .1)}>All inside the browser</div></div>
+    <div class="layers">
+      <div class="card layer" ${A('inLeft', .6, .3)}><div class="t">Canyons Connect</div><div class="s">Flutter web app</div></div>
+      <div class="card layer" ${A('inLeft', .6, .6)}><div class="t">WebLLM</div><div class="s">runs the model in the browser</div></div>
+      <div class="card layer" ${A('inLeft', .6, .9)}><div class="t">WebGPU</div><div class="s">uses the laptop's graphics chip</div></div>
+      <div class="card layer model" ${A('inLeft', .6, 1.2)}><div class="t">Llama 3.2 3B</div><div class="s">open model, about 2 GB</div></div>
+    </div>
+    <div class="side">
+      <div class="card" ${A('pop', .6, 1.8)}><b>✓</b> No server</div>
+      <div class="card" ${A('pop', .6, 2.1)}><b>✓</b> No API key</div>
+      <div class="card" ${A('pop', .6, 2.4)}><b>✓</b> Works after one download</div>
+    </div>`,
+  timeline: (s) => {
+    const two = s.step >= 2;
+    const evs = [
+      ['1', 'App built in Flutter', 'web, phones, laptops'],
+      ['2', 'SI helper added', 'runs on the device'],
+      ['!', 'Small model: vague plans', 'Qwen 2.5 1.5B', 'hard'],
+      ['3', 'Switched to Llama 3.2 3B', 'clear, ordered plans'],
+      ['4', '21 automated tests pass', 'checks the SI note'],
+    ];
+    const xs = [170, 565, 960, 1355, 1750];
+    const fill = two ? 1 : 0.25;
+    return `
+    <div class="head"><div class="h-kicker" ${A('fadeIn', .6, 0)}>How we built it</div><div class="h-title" ${A('inUp', .7, .1)}>Building &amp; testing</div></div>
+    <div class="track"><div class="f a" style="transform:scaleX(${fill});animation-name:grow;animation-duration:${two ? 2.4 : 1}s;animation-delay:.2s"></div></div>
+    ${evs.map((e, i) => {
+      const on = two ? true : i === 0;
+      const delay = two ? (i === 0 ? 0 : .3 + (i - 1) * .5) : .3;
+      return `<div class="ev ${e[3] || ''}" style="left:${xs[i]}px;${on ? '' : 'opacity:.25'}"><div ${on ? A('pop', .6, delay) : ''}><div class="d">${e[0]}</div><div class="t">${e[1]}</div><div class="s">${e[2]}</div></div></div>`;
+    }).join('')}`;
+  },
+  testers: () => `
+    <div class="big" ${A('pop', .8, .05)}><span class="count" data-to="20" data-dur="1.2">20</span></div>
+    <div class="what" ${A('inUp', .7, .4)}>students in my grade tested the app</div>
+    <div class="src" ${A('fadeIn', .7, .8)}><b>Our own testing</b> · before the SI helper was added</div>
+    <div class="people">${Array.from({length: 20}, (_, i) => `<div ${A('pop', .4, .2 + i * .05)}>${ICON.person('#60a5fa', .9)}</div>`).join('')}</div>
+    <div class="next" ${A('inUp', .7, 2.2)}><span>Next:</span> they test the SI study helper</div>`,
+  cards: (s) => {
+    const two = s.step >= 2;
+    const cs = [
+      [ICON.lock, 'Privacy', 'Your data never leaves your device'],
+      [ICON.target, 'Accuracy', 'Uses only your own due dates and grades'],
+      [ICON.eye, 'Transparency', 'Shows what it read and warns it can make mistakes'],
+      [ICON.heart, 'Safety', 'Points you to a counselor for personal problems'],
+    ];
+    return `
+    <div class="head"><div class="h-kicker" ${A('fadeIn', .6, 0)}>Accuracy · privacy · safety · ethics</div><div class="h-title" ${A('inUp', .7, .1)}>Responsible SI</div></div>
+    <div class="grid">${cs.map((c, i) => {
+      const on = two ? i > 0 : i === 0;
+      const delay = two ? .2 + (i - 1) * .35 : .3 + i * .15;
+      return `<div class="card c ${on ? 'on' : ''}" ${A(two && i > 0 ? 'pop' : 'inUp', .6, two && i === 0 ? 0 : delay)}><div class="ic">${c[0]}</div><div class="t">${c[1]}</div><div class="s">${c[2]}</div></div>`;
+    }).join('')}</div>`;
+  },
+  goals: () => `
+    <div class="head"><div><div class="h-kicker" ${A('fadeIn', .6, 0)}>Community impact</div><div class="h-title" ${A('inUp', .7, .1)}>Our goals</div></div><div class="tag" ${A('pop', .5, .6)}>Not measured yet</div></div>
+    <div class="row">
+      <div class="card g" ${A('inUp', .7, .4)}><div class="arrow">↓</div><div class="t">Fewer missed assignments</div></div>
+      <div class="card g" ${A('inUp', .7, .7)}><div class="arrow">↓</div><div class="t">Less late-night stress</div></div>
+    </div>`,
+  measure: () => `
+    <div class="head"><div><div class="h-kicker" ${A('fadeIn', .6, 0)}>Community impact</div><div class="h-title" ${A('inUp', .7, .1)}>How we'll measure it</div></div><div class="tag" ${A('pop', .5, .6)}>Planned</div></div>
+    <div class="cols">
+      <div class="card m" ${A('inUp', .7, .4)}><div class="t">Before</div><div class="bars"><i style="height:150px"></i><i style="height:110px"></i><i style="height:170px"></i></div><div class="q">Ask our testers: how many due dates did you miss?</div></div>
+      <div class="mid" ${A('fadeIn', .6, 1.0)}>→</div>
+      <div class="card m" ${A('inUp', .7, 1.2)}><div class="qm">?</div><div class="t">After</div><div class="q">Ask again after using the SI helper</div></div>
+    </div>`,
+  compare: () => `
+    <div class="head"><div><div class="h-kicker" ${A('fadeIn', .6, 0)}>Room to grow</div><div class="h-title" ${A('inUp', .7, .1)}>Why it can scale</div></div></div>
+    <div class="table">
+      <div></div>
+      <div class="card cell colh" ${A('inUp', .6, .3)}>SI on a server</div>
+      <div class="card cell colh ours" ${A('inUp', .6, .5)}>SI on the student's device</div>
+      <div class="cell rowh" ${A('fadeIn', .6, .8)}>Where data goes</div>
+      <div class="card cell" ${A('inUp', .6, .9)}>Sent to the server</div>
+      <div class="card cell ours" ${A('inUp', .6, 1.1)}>Stays on the laptop</div>
+      <div class="cell rowh" ${A('fadeIn', .6, 1.5)}>Cost per student</div>
+      <div class="card cell" ${A('inUp', .6, 1.6)}>Grows with every user</div>
+      <div class="card cell ours" ${A('inUp', .6, 1.8)}>Nothing extra</div>
+    </div>`,
+  closing: (s) => s.step < 2 ? `
+    <div class="wrap">
+      <div class="mark" ${A('pop', .7, .05)}>${SPARK(62)}</div>
+      <div class="name" ${A('inUp', .8, .2)}>Canyons Connect</div>
+      <div class="line" ${A('inUp', .8, .6)}>Scattered apps <b>→</b> one clear plan</div>
+    </div>` : `
+    <div class="wrap">
+      <div class="mark">${SPARK(62)}</div>
+      <div class="name">Canyons Connect</div>
+      <div class="line">SI for students, private by design</div>
+      <div class="link" ${A('pop', .7, .3)}><span class="pill">canyons-connect-dbd53c.web.app</span></div>
+      <div class="by" ${A('fadeIn', .8, .8)}>Ryan Cheng &amp; John Hogan</div>
+    </div>`,
+};
+
+// ---------- runtime ----------
+let TL, shots = [], ready = false;
+const stage = document.getElementById('stage');
+const subs = document.querySelector('#subs span');
+const label = document.getElementById('label');
+const fill = document.querySelector('#progress .fill');
+
+function zoomTransform(rect, s) {
+  // rect = [cx, cy, w] in 1280x720 recording pixels -> CSS transform for a 1440x810 viewport
+  const base = 1440 / 1280;
+  const [cx, cy, w] = rect;
+  const k = 1280 / w;
+  const S = base * k;
+  let tx = 720 - cx * S, ty = 405 - cy * S;
+  tx = Math.min(0, Math.max(1440 - 1280 * S, tx));
+  ty = Math.min(0, Math.max(810 - 720 * S, ty));
+  return { S, tx, ty };
+}
+const FULL = [640, 360, 1280];
+const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+
+async function init(timelineUrl) {
+  TL = await (await fetch(timelineUrl)).json();
+  // progress ticks
+  for (const s of TL.sections.slice(1)) {
+    const t = document.createElement('div');
+    t.className = 'tick'; t.style.left = (s.start / TL.duration * 100) + '%';
+    document.getElementById('progress').appendChild(t);
+  }
+  let prevDemo = null;
+  for (const s of TL.shots) {
+    const el = document.createElement('div');
+    el.className = 'shot ' + (s.type === 'scene' ? s.scene : s.type);
+    if (s.type === 'scene') {
+      el.innerHTML = SCENES[s.scene](s);
+    } else if (s.type === 'footage') {
+      el.innerHTML = `<div class="vid" style="animation:kenburns ${s.end - s.start + 1}s linear both" class="a"><video muted preload="auto" src="${s.src}"></video></div>
+        <div class="shade"></div><div class="cap" ${A('inLeft', .7, .3)}><span class="pill">${s.caption}</span></div><div class="credit">Footage: ${s.credit}</div>`;
+      el.querySelector('.vid').classList.add('a');
+    } else if (s.type === 'demo') {
+      el.innerHTML = `<div class="win"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+        <div class="url">Canyons Connect · demo with sample data</div></div><div class="vp"><video muted preload="auto" src="demo/demo.mp4"></video></div></div>
+        <div class="lab" ${A('inLeft', .5, .35)}><span class="pill">${SPARK(30, '#06122e')}${s.label}</span></div>`;
+      s.zoomFrom = (prevDemo && Math.abs(prevDemo.end - s.start) < .01) ? prevDemo.zoomTo : FULL;
+      s.zoomTo = s.half === 2 ? [s.zoom[0], s.zoom[1], s.zoom[2] * .9] : s.zoom;
+      if (s.half === 2) s.zoomFrom = s.zoom;
+    }
+    s.demoChain = !!s.chain || (s.type === 'demo' && prevDemo && Math.abs(prevDemo.end - s.start) < .01);
+    prevDemo = s.type === 'demo' ? s : null;
+    stage.appendChild(el);
+    s.el = el;
+    s.video = el.querySelector('video');
+    s.anims = [];
+    shots.push(s);
+  }
+  // pause every CSS animation; we drive them by time
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  for (const s of shots) {
+    s.anims = s.el.getAnimations({ subtree: true });
+    s.anims.forEach((a) => a.pause());
+  }
+  await Promise.all(shots.filter((s) => s.video).map((s) => new Promise((r) => {
+    if (s.video.readyState >= 2) return r();
+    s.video.addEventListener('loadeddata', r, { once: true });
+    s.video.addEventListener('error', r, { once: true });
+  })));
+  ready = true;
+  return TL.duration;
+}
+
+function seekVideo(v, t) {
+  return new Promise((r) => {
+    const target = Math.max(0, Math.min(t, (v.duration || 1e9) - 0.05));
+    if (Math.abs(v.currentTime - target) < 0.001) return r();
+    const done = () => r();
+    v.addEventListener('seeked', done, { once: true });
+    v.currentTime = target;
+    setTimeout(done, 3000);
+  });
+}
+
+const FADE = 0.45;
+async function renderAt(t) {
+  const waits = [];
+  for (let i = 0; i < shots.length; i++) {
+    const s = shots[i];
+    const next = shots[i + 1];
+    const visible = t >= s.start - (s.demoChain ? 0 : 0) && t < s.end + (next && !next.demoChain ? FADE : 0);
+    if (!visible) { s.el.style.opacity = 0; s.el.style.visibility = 'hidden'; continue; }
+    s.el.style.visibility = 'visible';
+    const lt = t - s.start;
+    let op = 1;
+    if (!s.demoChain && i > 0) op = Math.min(1, Math.max(0, lt / FADE));
+    s.el.style.opacity = op;
+    s.el.style.zIndex = i;
+    s.el.style.filter = op < 1 ? `blur(${(1 - op) * 6}px)` : 'none';
+    const at = Math.max(0, lt) + (s.anim_offset || 0);
+    for (const a of s.anims) a.currentTime = at * 1000;
+    if (s.type === 'demo') {
+      const p = ease((lt - 0.15) / 1.3);
+      const z = s.zoomFrom.map((v, k) => v + (s.zoomTo[k] - v) * p);
+      const { S, tx, ty } = zoomTransform(z);
+      s.video.style.transform = `translate(${tx}px,${ty}px) scale(${S})`;
+      waits.push(seekVideo(s.video, s.in + Math.max(0, lt)));
+    } else if (s.type === 'footage') {
+      waits.push(seekVideo(s.video, (s.in || 0) + Math.max(0, lt)));
+    }
+    s.el.querySelectorAll('.count').forEach((c) => {
+      const to = +c.dataset.to, dur = +c.dataset.dur;
+      c.textContent = Math.round(to * ease(at / dur));
+    });
+  }
+  // subtitles: current line (or the line that just ended, for a short hold)
+  const line = TL.lines.find((l) => t >= l.start - 0.05 && t < l.end + 0.25);
+  subs.textContent = line ? line.text : '';
+  const sec = [...TL.sections].reverse().find((s) => t >= s.start) || TL.sections[0];
+  const idx = TL.sections.indexOf(sec) + 1;
+  label.querySelector('.num').textContent = String(idx).padStart(2, '0');
+  label.querySelector('.ttl').textContent = sec.title;
+  fill.style.width = (t / TL.duration * 100) + '%';
+  await Promise.all(waits);
+  await new Promise((r) => requestAnimationFrame(() => r()));
+}
+window.init = init;
+window.renderAt = renderAt;
+window.setNoSubs = (v) => { document.getElementById('subs').style.display = v ? 'none' : ''; };
+</script>
+</body>
+</html>
