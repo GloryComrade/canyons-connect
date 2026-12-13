@@ -2,6 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/config/app_config.dart';
 
 import '../../core/router/routes.dart';
 import '../../core/utils/date_format.dart';
@@ -19,7 +22,19 @@ class PhotoDropScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(title: const Text('Photo Drop')),
+      appBar: AppBar(
+        title: const Text('Photo Drop'),
+        actions: [
+          if (AppConfig.usePhotoDrop)
+            IconButton(
+              tooltip: 'Open Photo Drop',
+              icon: const Icon(Icons.open_in_new),
+              onPressed: () => launchUrl(
+                  ref.read(photoDropClientProvider).albumUri(AppConfig.photoDropRootAlbum),
+                  mode: LaunchMode.externalApplication),
+            ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: Center(
@@ -38,18 +53,24 @@ class PhotoDropScreen extends ConsumerWidget {
                 }
                 final live = events.where((e) => e.isLive).toList();
                 final rest = events.where((e) => !e.isLive).toList();
-                return ListView(
+                return RefreshIndicator(
+                  onRefresh: () => ref.refresh(photoEventsProvider.future),
+                  child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.xxl),
                   children: [
                     for (final e in live) ...[
                       _FeaturedEventCard(event: e, onOpen: () => context.push(Routes.photoEvent(e.id))),
                       Space.vLg,
                     ],
-                    Text('Recent drops', style: AppType.title.copyWith(color: c.textPrimary)),
-                    Space.vSm,
+                    if (rest.isNotEmpty) ...[
+                      Text('Recent drops', style: AppType.title.copyWith(color: c.textPrimary)),
+                      Space.vSm,
+                    ],
                     for (final e in rest)
                       _EventRow(event: e, onOpen: () => context.push(Routes.photoEvent(e.id))),
                   ],
+                  ),
                 );
               },
             ),
