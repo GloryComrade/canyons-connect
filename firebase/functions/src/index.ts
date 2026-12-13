@@ -243,9 +243,11 @@ export const syncNow = functions.https.onCall(async (data, context) => {
 });
 
 // ---------------------------------------------------------------------------
-// Scheduled poll (every 1 minute) for providers without webhooks.
+// Scheduled poll (every 15 minutes) for providers without webhooks.
+// (Every minute would run ~43k times a month and rewrite every connected
+// student's data each time; 15 min keeps it well inside the free tier.)
 // ---------------------------------------------------------------------------
-export const syncScheduled = functions.pubsub.schedule("every 1 minutes").onRun(async () => {
+export const syncScheduled = functions.pubsub.schedule("every 15 minutes").onRun(async () => {
   const snap = await db
     .collectionGroup("integrations")
     .where("status", "==", "connected")
@@ -322,6 +324,13 @@ export const seed = functions.https.onRequest(async (req, res) => {
     res.status(403).send("forbidden");
     return;
   }
+  // Idempotent: running the seed twice would duplicate every club/story.
+  // Pass ?force=1 to seed again anyway.
+  const existing = await db.collection("clubs").limit(1).get();
+  if (!existing.empty && req.query.force !== "1") {
+    res.json({ seeded: false, reason: "already seeded (add &force=1 to seed again)" });
+    return;
+  }
   const now = Date.now();
   const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
   const day = (addDays: number, h = 0) =>
@@ -381,3 +390,30 @@ export const seed = functions.https.onRequest(async (req, res) => {
   await batch.commit();
   res.json({ seeded: true });
 });
+
+// ---------------------------------------------------------------------------
+// Photo Drop: keep photo_events/{id}.photo_count in step with uploads.
+// The client can't write photo_events (rules), so the count is server-side.
+// ---------------------------------------------------------------------------
+export const onPhotoCreated = functions.firestore
+  .document("photo_events/{eventId}/photos/{photoId}")
+  .onCreate(async (_snap, ctx) => {
+    await db.doc(`photo_events/${ctx.params.eventId}`).set(
+      { photo_count: admin.firestore.FieldValue.increment(1) },
+      { merge: true }
+    );
+  });
+
+export const onPhotoDeleted = functions.firestore
+  .document("photo_events/{eventId}/photos/{photoId}")
+  .onDelete(async (snap, ctx) => {
+    await db.doc(`photo_events/${ctx.params.eventId}`).set(
+      { photo_count: admin.firestore.FieldValue.increment(-1) },
+      { merge: true }
+    );
+    // Remove the image file too, so deleted photos don't keep using Storage.
+    const path = snap.get("storage_path");
+    if (typeof path === "string" && path.startsWith("photo-drops/")) {
+      await admin.storage().bucket().file(path).delete({ ignoreNotFound: true });
+    }
+  });
