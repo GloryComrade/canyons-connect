@@ -26,7 +26,7 @@ Rules:
 - Be practical and encouraging.
 - Answer with a numbered list of at most 4 steps, one short sentence each, then one short line of encouragement. Under 80 words.
 - For health, safety or personal problems, kindly suggest talking to a school counselor or a trusted adult.
-- Call yourself "the study helper".''';
+- Start directly with the list. Do not introduce yourself.''';
 
   static SiContext build({
     required List<Assignment> assignments,
@@ -65,6 +65,13 @@ Rules:
       b.writeln('- ${g.course} | ${g.letterGrade}$pct | $change');
     }
 
+    final withPct = grades.where((g) => g.percent != null).toList()
+      ..sort((a, b) => a.percent!.compareTo(b.percent!));
+    if (withPct.isNotEmpty) {
+      final low = withPct.first;
+      b.writeln('Lowest grade: ${low.course} (${low.percent!.toStringAsFixed(1)}%).');
+    }
+
     final sorted = [...classes]..sort((a, b) => a.periodIndex.compareTo(b.periodIndex));
     final names = <String>{for (final c in sorted) c.className};
     if (names.isNotEmpty) {
@@ -75,7 +82,7 @@ Rules:
     final soon = events
         .where((e) =>
             e.type != 'assignment' &&
-            !e.startsAt.isBefore(DateTime(today.year, today.month, today.day)) &&
+            e.startsAt.isAfter(today) &&
             e.startsAt.isBefore(today.add(const Duration(days: 7))))
         .toList()
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
