@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/config/app_config.dart';
 import '../models/models.dart';
 import 'auth/auth_service.dart';
+import 'external/photo_drop_client.dart';
+import 'external/utah_view_client.dart';
 import 'firebase/firebase_repository.dart';
 import 'hub_repository.dart';
 import 'mock/mock_repository.dart';
@@ -100,16 +102,38 @@ final newslettersProvider = FutureProvider<List<Newsletter>>((ref) {
   return ref.watch(repositoryProvider).getNewsletters();
 });
 
-final newsProvider = FutureProvider<List<NewsItem>>((ref) {
-  return ref.watch(repositoryProvider).getNews();
+final utahViewClientProvider = Provider<UtahViewClient>((ref) => UtahViewClient());
+
+final photoDropClientProvider = Provider<PhotoDropClient>((ref) => PhotoDropClient());
+
+/// The Utah View stories. Live from theutahview.com's API by default; in mock
+/// mode an unreachable API falls back to the sample stories so demos still work.
+final newsProvider = FutureProvider<List<NewsItem>>((ref) async {
+  final repo = ref.watch(repositoryProvider);
+  if (!AppConfig.utahViewLive) return repo.getNews();
+  try {
+    return await ref.watch(utahViewClientProvider).fetchStories();
+  } catch (_) {
+    if (AppConfig.useMockData) return repo.getNews();
+    rethrow;
+  }
 });
 
+/// Full text of a live Utah View story (the list endpoint has no body).
+final utahViewBodyProvider = FutureProvider.family<String?, String>((ref, id) {
+  return ref.watch(utahViewClientProvider).fetchBody(id);
+});
+
+/// Photo drops. From Photo Drop when `PHOTO_DROP_ROOT_ALBUM` is set,
+/// otherwise the repository's own events (Firebase / mock).
 final photoEventsProvider = FutureProvider<List<PhotoEvent>>((ref) {
+  if (AppConfig.usePhotoDrop) return ref.watch(photoDropClientProvider).fetchEvents();
   return ref.watch(repositoryProvider).getPhotoEvents();
 });
 
 final photosProvider =
     FutureProvider.family<List<Photo>, String>((ref, eventId) {
+  if (AppConfig.usePhotoDrop) return ref.watch(photoDropClientProvider).fetchPhotos(eventId);
   return ref.watch(repositoryProvider).getPhotos(eventId);
 });
 
