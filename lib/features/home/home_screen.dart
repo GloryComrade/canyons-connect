@@ -12,6 +12,7 @@ import 'widgets/greeting_header.dart';
 import 'widgets/inbox_feed_card.dart';
 import 'widgets/now_card.dart';
 import 'widgets/quick_actions_row.dart';
+import 'widgets/si_helper_card.dart';
 import 'widgets/this_week_strip.dart';
 import 'widgets/utah_view_card.dart';
 
@@ -68,6 +69,8 @@ class HomeScreen extends ConsumerWidget {
       const NowCard(),
       Space.vLg,
       const QuickActionsRow(),
+      Space.vLg,
+      const SiHelperCard(),
       Space.vXl,
       for (final key in middle) ...[
         _moduleFor(key),

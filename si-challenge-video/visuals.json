@@ -1,0 +1,192 @@
+{
+ "stat-pew": {
+  "type": "scene",
+  "scene": "evidence"
+ },
+ "scattered-apps": {
+  "type": "scene",
+  "scene": "scattered",
+  "half2": "footage-28321"
+ },
+ "footage-39780": {
+  "type": "footage",
+  "src": "assets/clips/39780.mp4",
+  "in": 2.0,
+  "caption": "Messages, apps and due dates pile up",
+  "credit": "Mixkit"
+ },
+ "title-solution": {
+  "type": "scene",
+  "scene": "title"
+ },
+ "footage-50133": {
+  "type": "footage",
+  "src": "assets/clips/50133.mp4",
+  "in": 1.0,
+  "caption": "An SI study helper for every student",
+  "credit": "Mixkit",
+  "half2": "demo-glimpse"
+ },
+ "demo-home": {
+  "type": "demo",
+  "mark": "home",
+  "offset": 0.2,
+  "zoom": [
+   640,
+   220,
+   1180
+  ],
+  "label": "Whole school day, one screen"
+ },
+ "demo-due": {
+  "type": "demo",
+  "mark": "grades",
+  "offset": -3.4,
+  "zoom": [
+   640,
+   340,
+   1200
+  ],
+  "label": "Canvas homework, Skyward grades"
+ },
+ "demo-ask": {
+  "type": "demo",
+  "mark": "ask",
+  "offset": -1.6,
+  "zoom": [
+   640,
+   520,
+   1000
+  ],
+  "label": "Ask in plain words"
+ },
+ "demo-thinking": {
+  "type": "demo",
+  "mark": "thinking",
+  "offset": -0.2,
+  "zoom": [
+   640,
+   300,
+   900
+  ],
+  "label": "SI runs on this laptop"
+ },
+ "demo-answer": {
+  "type": "demo",
+  "mark": "streaming",
+  "end_at": "answer",
+  "end_offset": 2.0,
+  "zoom": [
+   640,
+   400,
+   860
+  ],
+  "label": "A plan in seconds",
+  "no_split": true
+ },
+ "demo-data": {
+  "type": "demo",
+  "mark": "data",
+  "offset": -0.6,
+  "zoom": [
+   640,
+   390,
+   860
+  ],
+  "label": "See exactly what SI used"
+ },
+ "demo-plan": {
+  "type": "demo",
+  "mark": "plan",
+  "offset": 0.2,
+  "zoom": [
+   640,
+   420,
+   860
+  ],
+  "label": "Ready to start tonight"
+ },
+ "flow": {
+  "type": "scene",
+  "scene": "flow"
+ },
+ "stack": {
+  "type": "scene",
+  "scene": "stack"
+ },
+ "timeline": {
+  "type": "scene",
+  "scene": "timeline"
+ },
+ "stat-testers": {
+  "type": "scene",
+  "scene": "testers"
+ },
+ "cards": {
+  "type": "scene",
+  "scene": "cards"
+ },
+ "footage-28325": {
+  "type": "footage",
+  "src": "assets/clips/28325.mp4",
+  "in": 0.5,
+  "caption": "Built for every student",
+  "credit": "Mixkit"
+ },
+ "impact-goals": {
+  "type": "scene",
+  "scene": "goals"
+ },
+ "impact-measure": {
+  "type": "scene",
+  "scene": "measure"
+ },
+ "compare": {
+  "type": "scene",
+  "scene": "compare"
+ },
+ "closing": {
+  "type": "scene",
+  "scene": "closing"
+ },
+ "footage-28321": {
+  "type": "footage",
+  "src": "assets/clips/28321.mp4",
+  "in": 3.0,
+  "caption": "One student, many apps",
+  "credit": "Mixkit"
+ },
+ "demo-glimpse": {
+  "type": "demo",
+  "mark": "answer",
+  "offset": 1.0,
+  "zoom": [
+   640,
+   400,
+   1000
+  ],
+  "label": "The SI study helper"
+ },
+ "demo-utah": {
+  "type": "demo",
+  "mark": "utah",
+  "offset": -0.2,
+  "zoom": [
+   640,
+   340,
+   1200
+  ],
+  "label": "The Utah View, live stories"
+ },
+ "demo-photo": {
+  "type": "demo",
+  "mark": "setlists",
+  "offset": -3.0,
+  "zoom": [
+   640,
+   340,
+   1200
+  ],
+  "label": "Photo Drop and setlists"
+ }
+}
