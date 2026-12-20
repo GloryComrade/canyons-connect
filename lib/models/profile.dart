@@ -19,14 +19,13 @@ class ProfileSettings {
     this.mutedSources = const [],
     this.hiddenModules = const [],
     this.moduleOrder = const [],
-    this.quickActions = const [
-      'schedule',
-      'grades',
-      'clubs',
-      'photo_drop',
-      'lunch_menu',
-    ],
+    this.quickActions = defaultQuickActions,
   });
+
+  /// Shortcuts to the places the phone tab bar hides behind "More". Schedule
+  /// and Grades are already in the tab bar, and "coming soon" tiles are dead
+  /// ends, so neither is a default.
+  static const defaultQuickActions = ['clubs', 'photo_drop', 'utah_view', 'setlists'];
 
   final ThemeModePref themeMode;
   final bool pushNotifications;
@@ -46,7 +45,7 @@ class ProfileSettings {
       hiddenModules: asStringList(m['hidden_modules']),
       moduleOrder: asStringList(m['module_order']),
       quickActions: m['quick_actions'] == null
-          ? const ['schedule', 'grades', 'clubs', 'photo_drop', 'lunch_menu']
+          ? defaultQuickActions
           : asStringList(m['quick_actions']),
     );
   }

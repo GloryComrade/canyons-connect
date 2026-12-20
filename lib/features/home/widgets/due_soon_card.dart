@@ -79,10 +79,9 @@ class DueSoonCard extends ConsumerWidget {
                 if (items == null) continue;
                 children.add(Padding(
                   padding: const EdgeInsets.only(top: Space.sm, bottom: 2),
-                  child: Text(key.toUpperCase(),
+                  child: Text(key,
                       style: AppType.label.copyWith(
                         color: key == 'Overdue' ? c.danger : c.textTertiary,
-                        fontSize: 14,
                       )),
                 ));
                 for (final a in items) {

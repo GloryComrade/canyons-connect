@@ -71,11 +71,6 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
                     Space.vLg,
                     if (joined.isNotEmpty) ...[
                       Text('Your clubs', style: AppType.title.copyWith(color: c.textPrimary)),
-                      Space.vXs,
-                      Text(
-                        'Design banners in Canva, download as PNG/JPG, then Import design.',
-                        style: AppType.body.copyWith(color: c.textTertiary),
-                      ),
                       Space.vSm,
                       for (final club in joined)
                         _ClubCard(
@@ -246,7 +241,8 @@ class _ClubCard extends StatelessWidget {
                     Space.hSm,
                     if (!joined)
                       AppButton.tertiary(
-                        label: interested ? 'Interested ✓' : 'Interested',
+                        label: 'Interested',
+                        icon: interested ? Icons.check : null,
                         onPressed: interested ? onLeave : onInterested,
                       ),
                   ],
@@ -258,13 +254,13 @@ class _ClubCard extends StatelessWidget {
                     runSpacing: Space.xs,
                     children: [
                       AppButton.tertiary(
-                        label: 'Open Canva',
+                        label: 'Design banner in Canva',
                         icon: Icons.open_in_new,
                         size: AppButtonSize.small,
                         onPressed: onOpenCanva,
                       ),
                       AppButton.tertiary(
-                        label: 'Import design',
+                        label: 'Import banner',
                         icon: Icons.image_outlined,
                         size: AppButtonSize.small,
                         onPressed: onImportDesign,

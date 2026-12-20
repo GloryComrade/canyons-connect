@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/routes.dart';
 import '../../../data/providers.dart';
 import '../../../design_system/ds.dart';
+import '../../../models/models.dart';
 
 /// Home module: a row of quick shortcuts, editable in settings
 /// (`profile.settings.quickActions`).
@@ -15,11 +16,13 @@ class QuickActionsRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(profileProvider).value?.settings;
     final ids = settings?.quickActions ??
-        const ['schedule', 'grades', 'clubs', 'photo_drop', 'lunch_menu'];
+        ProfileSettings.defaultQuickActions;
 
     final actions = ids.map(_actionFor).whereType<_QuickAction>().toList();
 
-    return Row(
+    return IntrinsicHeight(
+      child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < actions.length; i++)
           Expanded(
@@ -29,13 +32,14 @@ class QuickActionsRow extends ConsumerWidget {
             ),
           ),
       ],
+      ),
     );
   }
 
   _QuickAction? _actionFor(String id) {
     switch (id) {
       case 'schedule':
-        return _QuickAction('My schedule', Icons.calendar_today_outlined, Routes.schedule);
+        return _QuickAction('Schedule', Icons.calendar_today_outlined, Routes.schedule);
       case 'grades':
         return _QuickAction('Grades', Icons.bar_chart_outlined, Routes.grades);
       case 'clubs':
@@ -94,15 +98,19 @@ class _QuickActionButton extends StatelessWidget {
           border: Border.all(color: c.border),
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(action.icon, color: c.accent, size: 24),
             Space.vSm,
+            // Two lines, never an ellipsis: "My sc…" and "Photo …" told the
+            // student nothing.
             Text(
               action.label,
-              maxLines: 1,
+              maxLines: 2,
+              softWrap: true,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppType.label.copyWith(color: c.textSecondary, fontSize: 14),
+              style: AppType.label.copyWith(color: c.textPrimary),
             ),
           ],
         ),
