@@ -57,7 +57,7 @@ class UtahViewCard extends ConsumerWidget {
                             CachedNetworkImage(
                               imageUrl: item.mediaUrl!,
                               fit: BoxFit.cover,
-                              placeholder: (_, _) => Container(color: c.surfaceVariant),
+                              placeholder: (_, _) => const ImageSkeleton(),
                               errorWidget: (_, _, _) => Container(
                                 color: c.surfaceVariant,
                                 child: Icon(Icons.image_outlined, color: c.textTertiary),

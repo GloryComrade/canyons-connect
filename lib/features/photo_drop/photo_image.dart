@@ -20,7 +20,7 @@ class PhotoImage extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: photo.displayUrl,
       fit: fit,
-      placeholder: (_, _) => Container(color: c.surfaceVariant),
+      placeholder: (_, _) => const ImageSkeleton(),
       errorWidget: (_, _, _) => Container(
         color: c.surfaceVariant,
         child: Icon(Icons.broken_image_outlined, color: c.textTertiary),

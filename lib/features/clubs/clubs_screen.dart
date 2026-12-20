@@ -183,8 +183,9 @@ class _ClubCard extends StatelessWidget {
               ),
               placeholder: (_, _) => AspectRatio(
                 aspectRatio: 2.4,
-                child: Container(color: c.surfaceVariant),
+                child: const ImageSkeleton(),
               ),
+              fadeInDuration: const Duration(milliseconds: 250),
               errorWidget: (_, _, _) => const SizedBox.shrink(),
             ),
           Padding(

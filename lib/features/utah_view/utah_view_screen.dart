@@ -180,7 +180,7 @@ class _UtahViewScreenState extends ConsumerState<UtahViewScreen> {
                 child: AspectRatio(
                   aspectRatio: 16 / 9,
                   child: Stack(fit: StackFit.expand, children: [
-                    CachedNetworkImage(imageUrl: mediaUrl, fit: BoxFit.cover),
+                    CachedNetworkImage(imageUrl: mediaUrl, fit: BoxFit.cover, placeholder: (_, _) => const ImageSkeleton()),
                     if (isVideo)
                       const Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 48)),
                   ]),
@@ -235,7 +235,7 @@ class _NewsCard extends StatelessWidget {
                   CachedNetworkImage(
                     imageUrl: item.mediaUrl!,
                     fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(color: c.surfaceVariant),
+                    placeholder: (_, _) => const ImageSkeleton(),
                     errorWidget: (_, _, _) => Container(color: c.surfaceVariant),
                   ),
                   if (item.isVideo)
