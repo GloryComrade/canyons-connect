@@ -1,0 +1,738 @@
+{
+ "fps": 30,
+ "duration": 171.861,
+ "sections": [
+  {
+   "id": "problem",
+   "title": "The Problem",
+   "start": 0.0,
+   "end": 19.718,
+   "length": 19.72
+  },
+  {
+   "id": "solution",
+   "title": "Our Solution",
+   "start": 19.718,
+   "end": 35.036,
+   "length": 15.32
+  },
+  {
+   "id": "demo",
+   "title": "Product Demo",
+   "start": 35.036,
+   "end": 85.985,
+   "length": 50.95
+  },
+  {
+   "id": "how",
+   "title": "How the SI Works",
+   "start": 85.985,
+   "end": 104.027,
+   "length": 18.04
+  },
+  {
+   "id": "build",
+   "title": "Building & Testing",
+   "start": 104.027,
+   "end": 124.637,
+   "length": 20.61
+  },
+  {
+   "id": "responsible",
+   "title": "Responsible SI",
+   "start": 124.637,
+   "end": 136.547,
+   "length": 11.91
+  },
+  {
+   "id": "impact",
+   "title": "Community Impact",
+   "start": 136.547,
+   "end": 159.425,
+   "length": 22.88
+  },
+  {
+   "id": "closing",
+   "title": "Closing",
+   "start": 159.425,
+   "end": 171.861,
+   "length": 12.44
+  }
+ ],
+ "lines": [
+  {
+   "n": 1,
+   "section": "problem",
+   "section_title": "The Problem",
+   "text": "About seven in ten teens feel pressure to get good grades.",
+   "visual": "stat-pew",
+   "dur": 5.568,
+   "start": 0.5,
+   "end": 6.068
+  },
+  {
+   "n": 2,
+   "section": "problem",
+   "section_title": "The Problem",
+   "text": "At my school, homework is in Canvas, grades in Skyward, and the rest is in other apps.",
+   "visual": "scattered-apps",
+   "dur": 8.328,
+   "start": 6.368,
+   "end": 14.696
+  },
+  {
+   "n": 3,
+   "section": "problem",
+   "section_title": "The Problem",
+   "text": "Each app shows one piece, so due dates slip by.",
+   "visual": "footage-39780",
+   "dur": 4.272,
+   "start": 14.996,
+   "end": 19.268
+  },
+  {
+   "n": 4,
+   "section": "solution",
+   "section_title": "Our Solution",
+   "text": "So John Hogan and I built Canyons Connect, one app for a student's whole school life.",
+   "visual": "title-solution",
+   "dur": 6.984,
+   "start": 19.718,
+   "end": 26.702
+  },
+  {
+   "n": 5,
+   "section": "solution",
+   "section_title": "Our Solution",
+   "text": "Its study helper uses superintelligence, or SI, to turn it all into a plan.",
+   "visual": "footage-50133",
+   "dur": 7.584,
+   "start": 27.002,
+   "end": 34.586
+  },
+  {
+   "n": 6,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "Meet Maya. It's Tuesday night, and she opens Canyons Connect.",
+   "visual": "demo-home",
+   "dur": 5.76,
+   "pad": 0.25720000000000026,
+   "start": 35.036,
+   "end": 40.796
+  },
+  {
+   "n": 7,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "Her homework from Canvas and her grades from Skyward share one screen.",
+   "visual": "demo-due",
+   "dur": 5.616,
+   "pad": 0.0,
+   "start": 41.353,
+   "end": 46.969
+  },
+  {
+   "n": 8,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "It also brings in my other apps: The Utah View for news,",
+   "visual": "demo-utah",
+   "dur": 5.328,
+   "pad": 0.0,
+   "start": 47.269,
+   "end": 52.597
+  },
+  {
+   "n": 9,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "Photo Drop for event photos, and my setlist tracker for her jazz band.",
+   "visual": "demo-photo",
+   "dur": 6.264,
+   "pad": 0.0,
+   "start": 52.897,
+   "end": 59.161
+  },
+  {
+   "n": 10,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "Then she asks the SI study helper, \"What should I work on tonight?\"",
+   "visual": "demo-ask",
+   "dur": 5.184,
+   "pad": 0.5144000000000005,
+   "start": 59.461,
+   "end": 64.645
+  },
+  {
+   "n": 11,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "It reads only her own due dates and grades, right on her laptop.",
+   "visual": "demo-thinking",
+   "dur": 5.256,
+   "pad": 0.25720000000000026,
+   "start": 65.459,
+   "end": 70.715
+  },
+  {
+   "n": 12,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "In seconds, it puts tonight's lab report and the overdue problem set first.",
+   "visual": "demo-answer",
+   "dur": 7.128,
+   "pad": 0.7716000000000008,
+   "start": 71.272,
+   "end": 78.4
+  },
+  {
+   "n": 13,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "And she can check exactly what it used.",
+   "visual": "demo-data",
+   "dur": 3.0,
+   "pad": 0.5144000000000005,
+   "start": 79.472,
+   "end": 82.472
+  },
+  {
+   "n": 14,
+   "section": "demo",
+   "section_title": "Product Demo",
+   "text": "Now Maya has a plan.",
+   "visual": "demo-plan",
+   "dur": 1.992,
+   "pad": 0.25720000000000026,
+   "start": 83.286,
+   "end": 85.278
+  },
+  {
+   "n": 15,
+   "section": "how",
+   "section_title": "How the SI Works",
+   "text": "Here's the flow: the app turns your homework and grades into a short note.",
+   "visual": "flow",
+   "dur": 6.744,
+   "start": 85.985,
+   "end": 92.729
+  },
+  {
+   "n": 16,
+   "section": "how",
+   "section_title": "How the SI Works",
+   "text": "The SI reads that note and writes back a plan.",
+   "visual": "flow",
+   "dur": 4.032,
+   "start": 93.029,
+   "end": 97.061
+  },
+  {
+   "n": 17,
+   "section": "how",
+   "section_title": "How the SI Works",
+   "text": "It's Llama three point two, an open model, running in the browser.",
+   "visual": "stack",
+   "dur": 6.216,
+   "start": 97.361,
+   "end": 103.577
+  },
+  {
+   "n": 18,
+   "section": "build",
+   "section_title": "Building & Testing",
+   "text": "We built it in Flutter, for the web, phones and laptops.",
+   "visual": "timeline",
+   "dur": 5.4,
+   "start": 104.027,
+   "end": 109.427
+  },
+  {
+   "n": 19,
+   "section": "build",
+   "section_title": "Building & Testing",
+   "text": "The hard part: a small model gave vague plans, so we switched to a stronger one.",
+   "visual": "timeline",
+   "dur": 6.888,
+   "start": 109.727,
+   "end": 116.615
+  },
+  {
+   "n": 20,
+   "section": "build",
+   "section_title": "Building & Testing",
+   "text": "Twenty students in my grade tested the app. Next, they'll try the SI helper.",
+   "visual": "stat-testers",
+   "dur": 7.272,
+   "start": 116.915,
+   "end": 124.187
+  },
+  {
+   "n": 21,
+   "section": "responsible",
+   "section_title": "Responsible SI",
+   "text": "Responsible SI matters: your data never leaves your device.",
+   "visual": "cards",
+   "dur": 6.192,
+   "start": 124.637,
+   "end": 130.829
+  },
+  {
+   "n": 22,
+   "section": "responsible",
+   "section_title": "Responsible SI",
+   "text": "The helper shows what it read, and warns that it can make mistakes.",
+   "visual": "cards",
+   "dur": 4.968,
+   "start": 131.129,
+   "end": 136.097
+  },
+  {
+   "n": 23,
+   "section": "impact",
+   "section_title": "Community Impact",
+   "text": "Any student juggling these apps could use it.",
+   "visual": "footage-28325",
+   "dur": 3.6,
+   "start": 136.547,
+   "end": 140.147
+  },
+  {
+   "n": 24,
+   "section": "impact",
+   "section_title": "Community Impact",
+   "text": "Our goal is fewer missed assignments and less late-night stress.",
+   "visual": "impact-goals",
+   "dur": 5.736,
+   "start": 140.447,
+   "end": 146.183
+  },
+  {
+   "n": 25,
+   "section": "impact",
+   "section_title": "Community Impact",
+   "text": "We'll measure it by asking testers about missed due dates, before and after.",
+   "visual": "impact-measure",
+   "dur": 6.024,
+   "start": 146.483,
+   "end": 152.507
+  },
+  {
+   "n": 26,
+   "section": "impact",
+   "section_title": "Community Impact",
+   "text": "Since the SI runs on each device, it costs nothing extra to grow.",
+   "visual": "compare",
+   "dur": 6.168,
+   "start": 152.807,
+   "end": 158.975
+  },
+  {
+   "n": 27,
+   "section": "closing",
+   "section_title": "Closing",
+   "text": "Canyons Connect turns scattered apps into one clear plan.",
+   "visual": "closing",
+   "dur": 5.736,
+   "start": 159.425,
+   "end": 165.161
+  },
+  {
+   "n": 28,
+   "section": "closing",
+   "section_title": "Closing",
+   "text": "That's SI helping students and keeping their data private.",
+   "visual": "closing",
+   "dur": 4.8,
+   "start": 165.461,
+   "end": 170.261
+  }
+ ],
+ "shots": [
+  {
+   "visual": "stat-pew",
+   "start": 0.0,
+   "end": 6.218,
+   "step": 1,
+   "line": 1,
+   "type": "scene",
+   "scene": "evidence"
+  },
+  {
+   "visual": "scattered-apps",
+   "start": 6.218,
+   "end": 10.532,
+   "step": 1,
+   "line": 2,
+   "type": "scene",
+   "scene": "scattered",
+   "half2": "footage-28321",
+   "half": 1
+  },
+  {
+   "visual": "notifs",
+   "start": 10.532,
+   "end": 14.846,
+   "step": 1,
+   "line": 2,
+   "type": "scene",
+   "scene": "notifs"
+  },
+  {
+   "visual": "missed",
+   "start": 14.846,
+   "end": 19.568,
+   "step": 1,
+   "line": 3,
+   "type": "scene",
+   "scene": "missed"
+  },
+  {
+   "visual": "title-solution",
+   "start": 19.568,
+   "end": 23.21,
+   "step": 1,
+   "line": 4,
+   "type": "scene",
+   "scene": "title",
+   "half": 1
+  },
+  {
+   "visual": "title-solution",
+   "start": 23.21,
+   "end": 26.852,
+   "step": 1,
+   "line": 4,
+   "type": "scene",
+   "scene": "title",
+   "half": 2,
+   "chain": true,
+   "anim_offset": 3.642
+  },
+  {
+   "visual": "converge",
+   "start": 26.852,
+   "end": 30.869,
+   "step": 1,
+   "line": 5,
+   "type": "scene",
+   "half2": "demo-glimpse",
+   "half": 1,
+   "scene": "converge"
+  },
+  {
+   "visual": "demo-glimpse",
+   "start": 30.869,
+   "end": 34.886,
+   "step": 1,
+   "line": 5,
+   "type": "demo",
+   "mark": "answer",
+   "offset": 1.0,
+   "zoom": [
+    640,
+    400,
+    1000
+   ],
+   "label": "The SI study helper",
+   "in": 3.0400000000000063,
+   "src_override": "demo/demo-80.webm"
+  },
+  {
+   "visual": "demo-home",
+   "start": 34.886,
+   "end": 41.203,
+   "step": 1,
+   "line": 6,
+   "type": "demo",
+   "mark": "home",
+   "offset": 0.2,
+   "zoom": [
+    640,
+    220,
+    1180
+   ],
+   "label": "Whole school day, one screen",
+   "in": 21.97
+  },
+  {
+   "visual": "demo-due",
+   "start": 41.203,
+   "end": 47.119,
+   "step": 1,
+   "line": 7,
+   "type": "demo",
+   "mark": "grades",
+   "offset": -3.4,
+   "zoom": [
+    640,
+    340,
+    1200
+   ],
+   "label": "Canvas homework, Skyward grades",
+   "in": 29.97
+  },
+  {
+   "visual": "demo-utah",
+   "start": 47.119,
+   "end": 52.747,
+   "step": 1,
+   "line": 8,
+   "type": "demo",
+   "mark": "utah",
+   "offset": -0.2,
+   "zoom": [
+    640,
+    340,
+    1200
+   ],
+   "label": "The Utah View, live stories",
+   "in": 38.58
+  },
+  {
+   "visual": "demo-photo",
+   "start": 52.747,
+   "end": 59.311,
+   "step": 1,
+   "line": 9,
+   "type": "demo",
+   "mark": "setlists",
+   "offset": -3.0,
+   "zoom": [
+    640,
+    340,
+    1200
+   ],
+   "label": "Photo Drop and setlists",
+   "in": 47.12
+  },
+  {
+   "visual": "demo-ask",
+   "start": 59.311,
+   "end": 65.309,
+   "step": 1,
+   "line": 10,
+   "type": "demo",
+   "mark": "ask",
+   "offset": -1.6,
+   "zoom": [
+    640,
+    520,
+    1000
+   ],
+   "label": "Ask in plain words",
+   "in": 66.08
+  },
+  {
+   "visual": "demo-thinking",
+   "start": 65.309,
+   "end": 71.122,
+   "step": 1,
+   "line": 11,
+   "type": "demo",
+   "mark": "thinking",
+   "offset": -0.2,
+   "zoom": [
+    640,
+    300,
+    900
+   ],
+   "label": "SI runs on this laptop",
+   "in": 70.58
+  },
+  {
+   "visual": "demo-answer",
+   "start": 71.122,
+   "end": 79.322,
+   "step": 1,
+   "line": 12,
+   "type": "demo",
+   "mark": "streaming",
+   "end_at": "answer",
+   "end_offset": 2.0,
+   "zoom": [
+    640,
+    400,
+    860
+   ],
+   "label": "A plan in seconds",
+   "no_split": true,
+   "in": 75.84
+  },
+  {
+   "visual": "demo-data",
+   "start": 79.322,
+   "end": 83.136,
+   "step": 1,
+   "line": 13,
+   "type": "demo",
+   "mark": "data",
+   "offset": -0.6,
+   "zoom": [
+    640,
+    390,
+    860
+   ],
+   "label": "See exactly what SI used",
+   "in": 86.37
+  },
+  {
+   "visual": "demo-plan",
+   "start": 83.136,
+   "end": 85.835,
+   "step": 1,
+   "line": 14,
+   "type": "demo",
+   "mark": "plan",
+   "offset": 0.2,
+   "zoom": [
+    640,
+    420,
+    860
+   ],
+   "label": "Ready to start tonight",
+   "in": 93.6
+  },
+  {
+   "visual": "flow",
+   "start": 85.835,
+   "end": 92.879,
+   "step": 1,
+   "line": 15,
+   "type": "scene",
+   "scene": "flow"
+  },
+  {
+   "visual": "flow",
+   "start": 92.879,
+   "end": 97.211,
+   "step": 2,
+   "line": 16,
+   "type": "scene",
+   "scene": "flow"
+  },
+  {
+   "visual": "stack",
+   "start": 97.211,
+   "end": 103.877,
+   "step": 1,
+   "line": 17,
+   "type": "scene",
+   "scene": "stack"
+  },
+  {
+   "visual": "timeline",
+   "start": 103.877,
+   "end": 109.577,
+   "step": 1,
+   "line": 18,
+   "type": "scene",
+   "scene": "timeline"
+  },
+  {
+   "visual": "timeline",
+   "start": 109.577,
+   "end": 116.765,
+   "step": 2,
+   "line": 19,
+   "type": "scene",
+   "scene": "timeline"
+  },
+  {
+   "visual": "stat-testers",
+   "start": 116.765,
+   "end": 120.626,
+   "step": 1,
+   "line": 20,
+   "type": "scene",
+   "scene": "testers",
+   "half": 1
+  },
+  {
+   "visual": "stat-testers",
+   "start": 120.626,
+   "end": 124.487,
+   "step": 1,
+   "line": 20,
+   "type": "scene",
+   "scene": "testers",
+   "half": 2,
+   "chain": true,
+   "anim_offset": 3.861
+  },
+  {
+   "visual": "cards",
+   "start": 124.487,
+   "end": 130.979,
+   "step": 1,
+   "line": 21,
+   "type": "scene",
+   "scene": "cards"
+  },
+  {
+   "visual": "cards",
+   "start": 130.979,
+   "end": 136.397,
+   "step": 2,
+   "line": 22,
+   "type": "scene",
+   "scene": "cards"
+  },
+  {
+   "visual": "connectors",
+   "start": 136.397,
+   "end": 140.297,
+   "step": 1,
+   "line": 23,
+   "type": "scene",
+   "scene": "connectors"
+  },
+  {
+   "visual": "impact-goals",
+   "start": 140.297,
+   "end": 146.333,
+   "step": 1,
+   "line": 24,
+   "type": "scene",
+   "scene": "goals"
+  },
+  {
+   "visual": "impact-measure",
+   "start": 146.333,
+   "end": 152.657,
+   "step": 1,
+   "line": 25,
+   "type": "scene",
+   "scene": "measure"
+  },
+  {
+   "visual": "compare",
+   "start": 152.657,
+   "end": 159.275,
+   "step": 1,
+   "line": 26,
+   "type": "scene",
+   "scene": "compare"
+  },
+  {
+   "visual": "closing",
+   "start": 159.275,
+   "end": 165.311,
+   "step": 1,
+   "line": 27,
+   "type": "scene",
+   "scene": "closing"
+  },
+  {
+   "visual": "closing",
+   "start": 165.311,
+   "end": 171.861,
+   "step": 2,
+   "line": 28,
+   "type": "scene",
+   "scene": "closing"
+  }
+ ]
+}

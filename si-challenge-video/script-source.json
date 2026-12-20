@@ -1,0 +1,197 @@
+{
+  "project": "Canyons Connect",
+  "sections": [
+    {
+      "id": "problem",
+      "title": "The Problem",
+      "target": [
+        15,
+        20
+      ],
+      "lines": [
+        {
+          "text": "About seven in ten teens feel pressure to get good grades.",
+          "visual": "stat-pew"
+        },
+        {
+          "text": "At my school, homework is in Canvas, grades in Skyward, and the rest is in other apps.",
+          "visual": "scattered-apps"
+        },
+        {
+          "text": "Each app shows one piece, so due dates slip by.",
+          "visual": "footage-39780"
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "title": "Our Solution",
+      "target": [
+        10,
+        15
+      ],
+      "lines": [
+        {
+          "text": "So John Hogan and I built Canyons Connect, one app for a student's whole school life.",
+          "visual": "title-solution"
+        },
+        {
+          "text": "Its study helper uses superintelligence, or SI, to turn it all into a plan.",
+          "visual": "footage-50133"
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "title": "Product Demo",
+      "target": [
+        50,
+        55
+      ],
+      "lines": [
+        {
+          "text": "Meet Maya. It's Tuesday night, and she opens Canyons Connect.",
+          "visual": "demo-home"
+        },
+        {
+          "text": "Her homework from Canvas and her grades from Skyward share one screen.",
+          "visual": "demo-due"
+        },
+        {
+          "text": "It also brings in my other apps: The Utah View for news,",
+          "visual": "demo-utah"
+        },
+        {
+          "text": "Photo Drop for event photos, and my setlist tracker for her jazz band.",
+          "visual": "demo-photo"
+        },
+        {
+          "text": "Then she asks the SI study helper, \"What should I work on tonight?\"",
+          "visual": "demo-ask"
+        },
+        {
+          "text": "It reads only her own due dates and grades, right on her laptop.",
+          "visual": "demo-thinking"
+        },
+        {
+          "text": "In seconds, it puts tonight's lab report and the overdue problem set first.",
+          "visual": "demo-answer"
+        },
+        {
+          "text": "And she can check exactly what it used.",
+          "visual": "demo-data"
+        },
+        {
+          "text": "Now Maya has a plan.",
+          "visual": "demo-plan"
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "title": "How the SI Works",
+      "target": [
+        15,
+        20
+      ],
+      "lines": [
+        {
+          "text": "Here's the flow: the app turns your homework and grades into a short note.",
+          "visual": "flow"
+        },
+        {
+          "text": "The SI reads that note and writes back a plan.",
+          "visual": "flow"
+        },
+        {
+          "text": "It's Llama three point two, an open model, running in the browser.",
+          "visual": "stack"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "title": "Building & Testing",
+      "target": [
+        15,
+        20
+      ],
+      "lines": [
+        {
+          "text": "We built it in Flutter, for the web, phones and laptops.",
+          "visual": "timeline"
+        },
+        {
+          "text": "The hard part: a small model gave vague plans, so we switched to a stronger one.",
+          "visual": "timeline"
+        },
+        {
+          "text": "Twenty students in my grade tested the app. Next, they'll try the SI helper.",
+          "visual": "stat-testers"
+        }
+      ]
+    },
+    {
+      "id": "responsible",
+      "title": "Responsible SI",
+      "target": [
+        8,
+        12
+      ],
+      "lines": [
+        {
+          "text": "Responsible SI matters: your data never leaves your device.",
+          "visual": "cards"
+        },
+        {
+          "text": "The helper shows what it read, and warns that it can make mistakes.",
+          "visual": "cards"
+        }
+      ]
+    },
+    {
+      "id": "impact",
+      "title": "Community Impact",
+      "target": [
+        20,
+        25
+      ],
+      "lines": [
+        {
+          "text": "Any student juggling these apps could use it.",
+          "visual": "footage-28325"
+        },
+        {
+          "text": "Our goal is fewer missed assignments and less late-night stress.",
+          "visual": "impact-goals"
+        },
+        {
+          "text": "We'll measure it by asking testers about missed due dates, before and after.",
+          "visual": "impact-measure"
+        },
+        {
+          "text": "Since the SI runs on each device, it costs nothing extra to grow.",
+          "visual": "compare"
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "Closing",
+      "target": [
+        5,
+        10
+      ],
+      "lines": [
+        {
+          "text": "Canyons Connect turns scattered apps into one clear plan.",
+          "visual": "closing"
+        },
+        {
+          "text": "That's SI helping students and keeping their data private.",
+          "visual": "closing"
+        }
+      ]
+    }
+  ]
+}
