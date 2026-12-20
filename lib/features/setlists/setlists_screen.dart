@@ -19,6 +19,12 @@ class SetlistsScreen extends ConsumerStatefulWidget {
 class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
   int _tab = 0; // 0 = upcoming, 1 = past
 
+  static String _summary({required int performances, required int songs}) {
+    String plural(int n, String one, String many) => '$n ${n == 1 ? one : many}';
+    return '${plural(performances, 'performance', 'performances')} so far · '
+        '${plural(songs, 'song', 'songs')} in your repertoire';
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -62,12 +68,17 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 96),
                   children: [
-                    _StatsRow(
-                      performances: past.length,
-                      upcoming: upcoming.length,
-                      songs: {for (final s in all) for (final x in s.songs) x.title.trim().toLowerCase()}.length,
+                    // One quiet line instead of three equal number boxes: the
+                    // upcoming count is already on the tab, and the setlists
+                    // themselves are what students open this screen for.
+                    Text(
+                      _summary(
+                        performances: past.length,
+                        songs: {for (final s in all) for (final x in s.songs) x.title.trim().toLowerCase()}.length,
+                      ),
+                      style: AppType.body.copyWith(color: c.textSecondary),
                     ),
-                    Space.vMd,
+                    Space.vSm,
                     AppSegmented(
                       labels: ['Upcoming (${upcoming.length})', 'Past (${past.length})'],
                       selected: _tab,
@@ -132,48 +143,6 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
   }
 }
 
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.performances, required this.upcoming, required this.songs});
-  final int performances;
-  final int upcoming;
-  final int songs;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: _Stat(value: '$upcoming', label: 'Upcoming')),
-        Space.hSm,
-        Expanded(child: _Stat(value: '$performances', label: 'Performed')),
-        Space.hSm,
-        Expanded(child: _Stat(value: '$songs', label: 'Songs')),
-      ],
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: AppType.heading.copyWith(color: c.textPrimary)),
-          Text(label, style: AppType.body.copyWith(color: c.textTertiary)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Summary card for one setlist. Also used by search results.
 class SetlistCard extends StatelessWidget {
   const SetlistCard({super.key, required this.setlist, required this.onTap});
   final Setlist setlist;

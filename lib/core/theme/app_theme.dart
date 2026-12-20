@@ -89,6 +89,18 @@ class AppTheme {
           );
         }),
       ),
+      // Extended FABs default to a stadium shape, which breaks the 4px
+      // radius ceiling every other control follows.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: c.accent,
+        foregroundColor: c.onAccent,
+        elevation: 2,
+        focusElevation: 2,
+        hoverElevation: 3,
+        highlightElevation: 1,
+        shape: const RoundedRectangleBorder(borderRadius: Radii.control),
+        extendedTextStyle: AppType.label,
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.textPrimary,
         contentTextStyle: AppType.body.copyWith(color: c.surface),

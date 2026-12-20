@@ -185,3 +185,14 @@ class SkeletonList extends StatelessWidget {
     );
   }
 }
+
+/// Placeholder for a network picture while it loads: the same pulse as the
+/// other skeletons, so a hero image reads as "loading" rather than an empty
+/// grey box.
+class ImageSkeleton extends StatelessWidget {
+  const ImageSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const SizedBox.expand(child: Skeleton(height: double.infinity, width: double.infinity, radius: 0));
+}

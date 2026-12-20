@@ -108,7 +108,7 @@ class _FeaturedEventCard extends StatelessWidget {
                   CachedNetworkImage(
                     imageUrl: event.coverUrl!,
                     fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(color: c.surfaceVariant),
+                    placeholder: (_, _) => const ImageSkeleton(),
                     errorWidget: (_, _, _) => Container(color: c.surfaceVariant),
                   ),
                 Positioned(
@@ -194,7 +194,7 @@ class _EventRow extends StatelessWidget {
                 width: 64,
                 height: 64,
                 child: event.coverUrl != null
-                    ? CachedNetworkImage(imageUrl: event.coverUrl!, fit: BoxFit.cover)
+                    ? CachedNetworkImage(imageUrl: event.coverUrl!, fit: BoxFit.cover, placeholder: (_, _) => const ImageSkeleton())
                     : Container(color: c.surfaceVariant),
               ),
             ),

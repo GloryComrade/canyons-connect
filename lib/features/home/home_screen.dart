@@ -86,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
           color: context.colors.accent,
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
+              constraints: const BoxConstraints(maxWidth: Layout.dashboardWidth),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.xxl),
                 children: modules,
