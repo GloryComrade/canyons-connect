@@ -86,7 +86,22 @@ class _Rail extends StatelessWidget {
         color: c.surface,
         border: Border(right: BorderSide(color: c.border)),
       ),
-      child: NavigationRail(
+      // Nine destinations don't fit in short desktop windows, so the rail
+      // scrolls instead of overflowing.
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: IntrinsicHeight(child: _buildRail(context)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRail(BuildContext context) {
+    final c = context.colors;
+    return NavigationRail(
         selectedIndex: currentIndex,
         onDestinationSelected: onSelect,
         backgroundColor: Colors.transparent,
@@ -104,8 +119,7 @@ class _Rail extends StatelessWidget {
               label: Text(_destinations[i].label),
             ),
         ],
-      ),
-    );
+      );
   }
 
   Widget _maybeBadge(BuildContext context, Widget icon, int index) {
