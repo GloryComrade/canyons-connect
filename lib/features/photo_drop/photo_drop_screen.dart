@@ -24,7 +24,7 @@ class PhotoDropScreen extends ConsumerWidget {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
+            constraints: const BoxConstraints(maxWidth: Layout.readableWidth),
             child: async.when(
               loading: () => const Padding(padding: EdgeInsets.all(Space.md), child: SkeletonList(rows: 4)),
               error: (e, _) => ErrorStateView(onRetry: () => ref.invalidate(photoEventsProvider)),
