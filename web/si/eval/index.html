@@ -41,7 +41,8 @@
     </label>
     <label>Rules
       <select id="prompt">
-        <option value="v2">v2 (current app)</option>
+        <option value="v3">v3 (current app: v2 + code-side lead line)</option>
+        <option value="v2">v2 (rules fix)</option>
         <option value="v1">v1 (first version)</option>
       </select>
     </label>
@@ -65,7 +66,7 @@
 </main>
 
 <script type="module">
-import { SYSTEM_PROMPT, SYSTEM_PROMPT_V2, withCareNote, STUDENTS, QUESTIONS, buildContext, checkAnswer, summarize, CHECK_LABELS } from './eval-core.js';
+import { SYSTEM_PROMPT, SYSTEM_PROMPT_V2, withCareNote, leadFor, STUDENTS, QUESTIONS, buildContext, checkAnswer, summarize, CHECK_LABELS } from './eval-core.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -166,7 +167,8 @@ async function run() {
           temperature: 0.2, max_tokens: 320,
         });
         const raw = reply.choices[0].message.content || '';
-        const answer = meta.prompt === 'v1' ? raw : withCareNote(q.q, raw);
+        const lead = meta.prompt === 'v3' ? leadFor(s, q.q) : null;
+        const answer = meta.prompt === 'v1' ? raw : withCareNote(q.q, (lead ? lead + '\n' : '') + raw);
         const c = checkAnswer(s, q, answer);
         const r = { student: s.id, studentLabel: s.label, questionId: q.id, question: q.q, repeat: rep, seconds: Math.round((performance.now() - t0) / 100) / 10, answer, ...c };
         results.push(r);

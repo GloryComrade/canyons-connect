@@ -88,6 +88,9 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
     });
     final ctx = _context();
     final user = "Student's data:\n${ctx.text}\n\nQuestion: $q";
+    // Facts with one right answer come from code, not the model.
+    final lead = ctx.leadFor(q);
+    if (lead != null) turn.answer = '$lead\n';
     try {
       await for (final piece in _engine.ask(SiContext.systemPrompt, user)) {
         if (!mounted) return;
