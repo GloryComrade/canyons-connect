@@ -28,20 +28,28 @@ fs.mkdirSync(path.join(dir, 'results'), { recursive: true });
 // A persistent profile keeps the model download cached between runs.
 const ctx = await chromium.launchPersistentContext(path.join(os.homedir(), '.canyons-si-eval-chrome'), {
   channel: 'chrome', headless: false, viewport: { width: 1100, height: 900 },
-  args: ['--enable-unsafe-webgpu'],
+  // DIRECT=1 makes Chrome ignore any HTTP(S)_PROXY it inherits (some sandboxes drop large downloads).
+  args: ['--enable-unsafe-webgpu', ...(process.env.DIRECT ? ['--no-proxy-server'] : [])],
 });
 const page = ctx.pages()[0] || (await ctx.newPage());
+const tries = parseInt(process.env.TRIES || '10', 10);
 for (const [model, repeats] of runs) {
-  console.log(`\n=== ${model} × ${repeats}`);
-  await page.goto(`http://localhost:8812${pagePath}?model=${model}&repeats=${repeats}&auto=1`);
-  let last = '';
-  const t0 = Date.now();
-  while (true) {
+  // Model shards that finished downloading stay cached, so a failed download is retried.
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    console.log(`\n=== ${model} × ${repeats} (attempt ${attempt})`);
+    await page.goto(`http://localhost:8812${pagePath}?model=${model}&repeats=${repeats}&auto=1`);
+    let last = '';
+    const t0 = Date.now();
+    var st;
+    while (true) {
+      await page.waitForTimeout(5000);
+      st = await page.evaluate(() => ({ s: document.getElementById('status').textContent, done: window.siEval.done, err: window.siEval.error }));
+      if (st.s !== last) { console.log(`${Math.round((Date.now() - t0) / 1000)}s ${st.s}`); last = st.s; }
+      if (st.done || st.err) break;
+      if (Date.now() - t0 > 90 * 60 * 1000) { console.log('timeout'); break; }
+    }
+    if (st.done) break;
     await page.waitForTimeout(5000);
-    const st = await page.evaluate(() => ({ s: document.getElementById('status').textContent, done: window.siEval.done, err: window.siEval.error }));
-    if (st.s !== last) { console.log(`${Math.round((Date.now() - t0) / 1000)}s ${st.s}`); last = st.s; }
-    if (st.done || st.err) break;
-    if (Date.now() - t0 > 90 * 60 * 1000) { console.log('timeout'); break; }
   }
   const data = await page.evaluate(() => window.siEval.results());
   const file = path.join(dir, 'results', `${model}.json`);
