@@ -10,11 +10,30 @@ class SiContext {
     required this.text,
     required this.assignmentCount,
     required this.gradeCount,
+    this.startHere,
+    this.lowestGrade,
   });
 
   final String text;
   final int assignmentCount;
   final int gradeCount;
+
+  /// The most urgent open assignment, e.g. "Problem Set 7 (Pre-Calculus), OVERDUE".
+  /// Code shows it first for planning questions, so the order never depends on the model.
+  final String? startHere;
+
+  /// The lowest grade, e.g. "Pre-Calculus (78.9%)".
+  final String? lowestGrade;
+
+  static final _planRe = RegExp(r'tonight|today|plan|work on|first|week|homework|due|start', caseSensitive: false);
+  static final _attentionRe = RegExp(r'attention|focus|worst|lowest|struggl|which class|failing|improve', caseSensitive: false);
+
+  /// Fixed lines that code puts in front of the model's answer (v3, after the accuracy test).
+  String? leadFor(String question) {
+    if (_attentionRe.hasMatch(question) && lowestGrade != null) return 'Lowest grade: $lowestGrade.';
+    if (_planRe.hasMatch(question) && startHere != null) return 'Start here: $startHere.';
+    return null;
+  }
 
   static const systemPrompt = '''
 You are the study helper inside Canyons Connect, a school app for a high school student.
@@ -111,7 +130,21 @@ Rules:
       }
     }
 
+    String? startHere;
+    if (shown.isNotEmpty) {
+      final first = shown.first;
+      final label = first.dueAt.isBefore(today)
+          ? 'OVERDUE'
+          : _when(first.dueAt, today, due).split(',').first;
+      startHere = '${first.title} (${first.course}), $label';
+    }
+    final lowestGrade = withPct.isEmpty
+        ? null
+        : '${withPct.first.course} (${withPct.first.percent!.toStringAsFixed(1)}%)';
+
     return SiContext(
+      startHere: startHere,
+      lowestGrade: lowestGrade,
       text: b.toString().trim(),
       assignmentCount: shown.length,
       gradeCount: grades.length,

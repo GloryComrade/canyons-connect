@@ -54,4 +54,19 @@ void main() {
     expect(SiContext.needsCareNote('What should I work on tonight?'), isFalse);
     expect(SiContext.needsCareNote('Make me a plan for this week.'), isFalse);
   });
+
+  test('code-side lead: most urgent first for plans, lowest grade for attention', () {
+    final ctx = SiContext.build(
+      assignments: [
+        a('1', 'Lab Report', now.add(const Duration(hours: 4))),
+        a('2', 'Problem Set 7', now.subtract(const Duration(days: 1))),
+      ],
+      grades: const [],
+      classes: const [],
+      now: now,
+    );
+    expect(ctx.leadFor('What should I work on tonight?'), 'Start here: Problem Set 7 (AP Chemistry), OVERDUE.');
+    expect(ctx.leadFor('Which class needs the most attention?'), isNull);
+    expect(ctx.leadFor('What is my grade in Chemistry?'), isNull);
+  });
 }

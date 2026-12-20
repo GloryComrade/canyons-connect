@@ -304,3 +304,22 @@ export function summarize(results) {
   }
   return { rows, anyInvented, runs: results.length };
 }
+
+// v3 (after the accuracy test): facts with one right answer come from code, not the model.
+// Mirrors SiContext.leadFor in the app: the app shows this line before the model's answer.
+const PLAN_RE = /tonight|today|plan|work on|first|week|homework|due|start/i;
+const ATTENTION_RE = /attention|focus|worst|lowest|struggl|which class|failing|improve/i;
+export function leadFor(student, question) {
+  const now = new Date(student.now);
+  const open = [...student.assignments].sort((a, b) => new Date(a.due) - new Date(b.due));
+  if (ATTENTION_RE.test(question) && student.grades.length) {
+    const low = [...student.grades].sort((a, b) => a.pct - b.pct)[0];
+    return `Lowest grade: ${low.course} (${low.pct.toFixed(1)}%).`;
+  }
+  if (PLAN_RE.test(question) && open.length) {
+    const f = open[0];
+    const label = new Date(f.due) < now ? 'OVERDUE' : when(new Date(f.due), now).split(',')[0];
+    return `Start here: ${f.title} (${f.course}), ${label}.`;
+  }
+  return null;
+}
