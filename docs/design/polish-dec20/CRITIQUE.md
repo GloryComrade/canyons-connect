@@ -44,8 +44,9 @@ refinement pass, not a redesign.
 
 Smaller fixes: sign-in demo note reads "Demo mode: any sign-in opens the app with sample data." (no terminal command); the clubs how-to subtitle is gone and the buttons say what they do ("Design banner in Canva", "Import banner"); the "Interested ✓" glyph is a real check icon; extended floating buttons (New setlist, Photo Drop upload) follow the 4px radius.
 
-## Left for later
+## Follow-up fixes (same PR)
 
-- Setlists opens with three equal stat boxes (2 / 2 / 13). It reads as a template; the next concert could lead instead.
-- On desktop, Home stretches to 1200px, so due times sit far from their titles. A narrower column (~840px) for Home would read better.
-- Club cards reserve a large banner area even when there's no banner yet.
+- Setlists: the three equal number boxes (2 / 2 / 13) became one line, "2 performances so far · 13 songs in your repertoire". The upcoming count was already on the tab.
+- Desktop Home is capped at 880px wide, so due times sit next to their titles.
+- Club cards only show a banner once there is a picture; a missing or broken banner no longer leaves an empty grey block.
+- Club meeting info and member count no longer run together ("Lower field19 members").

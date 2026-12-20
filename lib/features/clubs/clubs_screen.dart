@@ -172,18 +172,20 @@ class _ClubCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The banner only takes space once there is a picture to show. A
+          // missing or broken banner used to leave a large empty grey block.
           if (club.coverUrl != null)
-            AspectRatio(
-              aspectRatio: 2.4,
-              child: CachedNetworkImage(
-                imageUrl: club.coverUrl!,
-                fit: BoxFit.cover,
-                placeholder: (_, _) => Container(color: c.surfaceVariant),
-                errorWidget: (_, _, _) => Container(
-                  color: c.surfaceVariant,
-                  child: Icon(Icons.groups_outlined, color: c.textTertiary),
-                ),
+            CachedNetworkImage(
+              imageUrl: club.coverUrl!,
+              imageBuilder: (_, image) => AspectRatio(
+                aspectRatio: 2.4,
+                child: Image(image: image, fit: BoxFit.cover),
               ),
+              placeholder: (_, _) => AspectRatio(
+                aspectRatio: 2.4,
+                child: Container(color: c.surfaceVariant),
+              ),
+              errorWidget: (_, _, _) => const SizedBox.shrink(),
             ),
           Padding(
             padding: const EdgeInsets.all(Space.md),
@@ -226,9 +228,11 @@ class _ClubCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppType.body.copyWith(color: c.textTertiary)),
                     ),
-                    if (club.memberCount != null)
+                    if (club.memberCount != null) ...[
+                      Space.hSm,
                       Text('${club.memberCount} members',
                           style: AppType.body.copyWith(color: c.textTertiary)),
+                    ],
                   ],
                 ),
                 Space.vMd,
