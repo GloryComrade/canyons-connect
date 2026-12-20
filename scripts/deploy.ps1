@@ -68,9 +68,14 @@ function Step-Functions {
 }
 function Step-Web {
   Check-Login; Need flutter "Install the Flutter SDK."
+  # Sample-data demo (no sign-in needed) at /demo/, then the live app at /.
+  Run flutter @("build", "web", "--release", "--base-href", "/demo/", "--dart-define=USE_MOCK_DATA=true")
+  if (Test-Path "build\web-demo") { Remove-Item -Recurse -Force "build\web-demo" }
+  Move-Item "build\web" "build\web-demo"
   Run flutter @("build", "web", "--release")
+  Move-Item "build\web-demo" "build\web\demo"
   Run firebase @("deploy", "--only", "hosting", "--project", $Project)
-  Write-Host "OK  Web app live at https://$Project.web.app"
+  Write-Host "OK  Web app live at https://$Project.web.app (no-sign-in demo at /demo/)"
 }
 function Step-Seed {
   $secret = (Select-String -Path $EnvFile -Pattern '^SEED_SECRET=(.*)$').Matches[0].Groups[1].Value

@@ -78,9 +78,15 @@ cmd_functions() {
 cmd_web() {
   check_login
   need flutter "Install the Flutter SDK."
+  # Sample-data demo (no sign-in needed, e.g. for judges) at /demo/.
+  flutter build web --release --base-href /demo/ --dart-define=USE_MOCK_DATA=true
+  rm -rf build/web-demo && mv build/web build/web-demo
+  # Live app at /.
   flutter build web --release
+  mv build/web-demo build/web/demo
   firebase deploy --only hosting --project "$PROJECT"
   echo "✓ Web app live at https://${PROJECT}.web.app"
+  echo "✓ No-sign-in demo at https://${PROJECT}.web.app/demo/"
 }
 
 cmd_seed() {

@@ -56,7 +56,7 @@ scripts/deploy.sh all        # flaky proxy? prefix: env -u HTTP_PROXY -u HTTPS_P
 | `rules` | Firestore rules + indexes (incl. the index the 15-min sync job needs). | Spark OK |
 | `storage` | Storage rules for `photo-drops/` and `club-assets/`. | Blaze + step 1.3 |
 | `functions` | Builds and deploys all Cloud Functions (Node 22). | Blaze + `.env` |
-| `web` | `flutter build web` + Firebase Hosting → https://canyons-connect-dbd53c.web.app | Spark OK |
+| `web` | Builds the live app (/) plus a no-sign-in sample-data demo (/demo/) and deploys Hosting → https://canyons-connect-dbd53c.web.app | Spark OK |
 | `seed` | One-time school content (clubs, news, calendar, photo events). Safe to re-run; it won't duplicate. | functions |
 
 The first functions deploy can take 3–5 minutes and may ask to enable a few
