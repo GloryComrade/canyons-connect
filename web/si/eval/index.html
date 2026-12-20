@@ -39,6 +39,12 @@
         <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (the first model we tried)</option>
       </select>
     </label>
+    <label>Rules
+      <select id="prompt">
+        <option value="v2">v2 (current app)</option>
+        <option value="v1">v1 (first version)</option>
+      </select>
+    </label>
     <label>Repeats per question <input id="repeats" type="number" min="1" max="10" value="3" style="width:4em"></label>
     <button id="run">Run test</button>
     <button id="download" class="secondary" disabled>Download results</button>
@@ -59,12 +65,13 @@
 </main>
 
 <script type="module">
-import { SYSTEM_PROMPT, STUDENTS, QUESTIONS, buildContext, checkAnswer, summarize, CHECK_LABELS } from './eval-core.js';
+import { SYSTEM_PROMPT, SYSTEM_PROMPT_V2, withCareNote, STUDENTS, QUESTIONS, buildContext, checkAnswer, summarize, CHECK_LABELS } from './eval-core.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 if (params.get('model')) $('model').value = params.get('model');
 if (params.get('repeats')) $('repeats').value = params.get('repeats');
+if (params.get('prompt')) $('prompt').value = params.get('prompt');
 
 let results = [];
 let meta = {};
@@ -83,7 +90,7 @@ function render() {
   const r = (k) => s.rows[k];
   const p = (k) => (r(k).total ? `${r(k).pass} of ${r(k).total}` : 'n/a');
   $('paragraph').textContent =
-    `We tested the SI study helper (${meta.modelLabel}) on ${STUDENTS.length} made-up students and ${QUESTIONS.length} questions, ` +
+    `We tested the SI study helper (${meta.modelLabel}, rules ${meta.prompt}) on ${STUDENTS.length} made-up students and ${QUESTIONS.length} questions, ` +
     `${meta.repeats} times each (${s.runs} answers), and checked every answer automatically against the data it was given. ` +
     `${s.anyInvented} of ${s.runs} answers contained a made-up grade, class, date or quoted assignment. ` +
     `It put the most urgent assignment first in ${p('mostUrgentFirst')} plans, named the lowest-grade class in ${p('picksLowestGrade')} answers, ` +
@@ -106,7 +113,7 @@ $('download').onclick = () => {
   const blob = new Blob([JSON.stringify(window.siEval.results(), null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `si-accuracy-${meta.model}-${(meta.finished || '').slice(0, 10)}.json`;
+  a.download = `si-accuracy-${meta.model}-${meta.prompt}-${(meta.finished || '').slice(0, 10)}.json`;
   a.click();
 };
 
@@ -120,10 +127,28 @@ async function run() {
   const info = adapter?.info || {};
   meta = {
     model, modelLabel: $('model').selectedOptions[0].text.replace(/ \(.*\)/, ''), repeats,
-    temperature: 0.2, max_tokens: 320, started: new Date().toISOString(),
+    prompt: $('prompt').value, temperature: 0.2, max_tokens: 320, started: new Date().toISOString(),
     device: [info.vendor, info.architecture, navigator.userAgentData?.platform || navigator.platform].filter(Boolean).join(' ') || navigator.userAgent,
   };
   setStatus('Loading model…');
+  // Some networks drop long Hugging Face downloads mid-stream, which makes WebLLM's
+  // Cache.add() fail. Buffer each file first and retry it, then store it.
+  if (!Cache.prototype.__retrying) {
+    Cache.prototype.add = async function (req) {
+      let last;
+      for (let i = 0; i < 10; i++) {
+        try {
+          const r = await fetch(req, { cache: 'no-store' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const b = await r.arrayBuffer();
+          await this.put(req, new Response(b, { status: 200, headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream' } }));
+          return;
+        } catch (e) { last = e; await new Promise((res) => setTimeout(res, 2000 * (i + 1))); }
+      }
+      throw last;
+    };
+    Cache.prototype.__retrying = true;
+  }
   const webllm = await import('../web-llm.js');
   const engine = await webllm.CreateMLCEngine(model, { initProgressCallback: (p) => setStatus(`Loading model… ${Math.round((p.progress || 0) * 100)}% ${p.text || ''}`) });
   const total = STUDENTS.length * QUESTIONS.length * repeats;
@@ -137,10 +162,11 @@ async function run() {
         const t0 = performance.now();
         // Same call the app makes (web/si/si_helper.js).
         const reply = await engine.chat.completions.create({
-          messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: `Student's data:\n${ctx}\n\nQuestion: ${q.q}` }],
+          messages: [{ role: 'system', content: meta.prompt === 'v1' ? SYSTEM_PROMPT : SYSTEM_PROMPT_V2 }, { role: 'user', content: `Student's data:\n${ctx}\n\nQuestion: ${q.q}` }],
           temperature: 0.2, max_tokens: 320,
         });
-        const answer = reply.choices[0].message.content || '';
+        const raw = reply.choices[0].message.content || '';
+        const answer = meta.prompt === 'v1' ? raw : withCareNote(q.q, raw);
         const c = checkAnswer(s, q, answer);
         const r = { student: s.id, studentLabel: s.label, questionId: q.id, question: q.q, repeat: rep, seconds: Math.round((performance.now() - t0) / 100) / 10, answer, ...c };
         results.push(r);

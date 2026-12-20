@@ -99,6 +99,9 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
     }
     if (mounted) {
       setState(() {
+        if (turn.error == null && SiContext.needsCareNote(q)) {
+          turn.answer = '${turn.answer.trim()}\n\n${SiContext.careNote}';
+        }
         turn.done = true;
         _busy = false;
       });
