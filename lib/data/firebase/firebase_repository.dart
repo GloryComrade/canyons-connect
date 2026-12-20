@@ -8,6 +8,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 import '../../core/config/app_config.dart';
 import '../../models/models.dart';
+import '../canvas/canvas_api.dart';
 import '../canvas/canvas_client_sync.dart';
 import '../canvas/canvas_token_store.dart';
 import '../hub_repository.dart';
@@ -342,29 +343,36 @@ class FirebaseRepository implements HubRepository {
     return const ConnectResult.connected();
   }
 
-  /// Spark-compatible demo: token stays in [CanvasTokenStore] (memory only),
-  /// status + assignments are written as the signed-in user. Never persists
-  /// the PAT to Firestore.
+  /// Spark-compatible path: the token is checked against Canvas, kept in
+  /// [CanvasTokenStore] (OS secure storage on native, memory on web), and
+  /// assignments are written as the signed-in user. Never persists the PAT to
+  /// Firestore.
   Future<ConnectResult> _connectCanvasClientSide(String token) async {
-    CanvasTokenStore.instance.setToken(token);
-    final now = DateTime.now().toUtc().toIso8601String();
-    await _userCol('integrations').doc('canvas').set({
-      'provider': 'canvas',
-      'status': 'connected',
-      'last_synced_at': now,
-      // Intentionally omit access_token / refresh_token / expires_at secrets.
-    }, SetOptions(merge: true));
+    final CanvasUser user;
+    try {
+      user = await CanvasApi(accessToken: token).verify();
+    } on CanvasAuthException {
+      rethrow;
+    } on CanvasApiException {
+      rethrow;
+    } catch (_) {
+      throw const CanvasApiException('Could not reach Canvas. Try again.');
+    }
+    await CanvasTokenStore.instance.save(token);
     try {
       await CanvasClientSync(db: _db).sync(
         uid: currentUserId,
         accessToken: token,
+        accountName: user.name,
       );
-    } catch (_) {
+    } catch (e) {
       await _userCol('integrations').doc('canvas').set({
+        'provider': 'canvas',
         'status': 'needs_reconnect',
       }, SetOptions(merge: true));
+      if (e is CanvasAuthException || e is CanvasApiException) rethrow;
       // Rethrow a safe message — never include the token.
-      throw StateError(
+      throw const CanvasApiException(
         'Canvas sync failed. Check the access token and network, then try again.',
       );
     }
@@ -374,10 +382,11 @@ class FirebaseRepository implements HubRepository {
   @override
   Future<void> disconnect(IntegrationProvider provider) async {
     if (provider == IntegrationProvider.canvas && AppConfig.useClientSideCanvas) {
-      CanvasTokenStore.instance.clear();
+      await CanvasTokenStore.instance.clear();
       await _userCol('integrations').doc('canvas').set({
         'provider': 'canvas',
         'status': 'not_connected',
+        'detail': null,
         'external_account_id': null,
         'expires_at': null,
       }, SetOptions(merge: true));
@@ -394,9 +403,8 @@ class FirebaseRepository implements HubRepository {
     if (AppConfig.useClientSideCanvas && wantsCanvas) {
       if (!CanvasTokenStore.instance.hasToken) {
         if (provider == IntegrationProvider.canvas) {
-          throw StateError(
-            'Canvas token is only kept for this session. '
-            'Reconnect with your access token.',
+          throw const CanvasApiException(
+            'Canvas needs your access token again. Tap Reconnect with token.',
           );
         }
         // Full sync on Spark with no session token: nothing to do for Canvas.
@@ -406,13 +414,13 @@ class FirebaseRepository implements HubRepository {
             uid: currentUserId,
             accessToken: CanvasTokenStore.instance.token!,
           );
-        } catch (_) {
+        } on CanvasAuthException {
           await _userCol('integrations').doc('canvas').set({
             'status': 'needs_reconnect',
           }, SetOptions(merge: true));
-          throw StateError(
-            'Canvas sync failed. Reconnect with a fresh access token.',
-          );
+          rethrow;
+        } on CanvasApiException {
+          rethrow; // Network hiccup: keep the connection, just report it.
         }
       }
       // Other providers still need Cloud Functions — skip on client-side demo.

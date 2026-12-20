@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'data/canvas/canvas_token_store.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -24,6 +25,11 @@ Future<void> main() async {
       // Not configured / init failed / timed out → mock mode.
     }
   }
+
+  // Restore a Canvas access token saved in the OS secure store (no-op on web).
+  try {
+    await CanvasTokenStore.instance.load().timeout(const Duration(seconds: 3));
+  } catch (_) {}
 
   runApp(const ProviderScope(child: CanyonsApp()));
 }
