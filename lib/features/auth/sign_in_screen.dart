@@ -139,8 +139,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         Space.hSm,
                         Expanded(
                           child: Text(
-                            'Demo mode — any sign-in opens the app with sample data. '
-                            'Run flutterfire configure to connect the real backend.',
+                            'Demo with sample data: any sign-in button opens the app '
+                            'as Maya, a made-up student. Nothing here is saved.',
                             style: AppType.body.copyWith(color: c.textTertiary),
                           ),
                         ),
