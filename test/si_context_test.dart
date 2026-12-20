@@ -47,4 +47,11 @@ void main() {
     expect(ctx.text, isNot(contains('Far away')));
     expect(ctx.text, contains('AP Chemistry: B+ 88.0%, up 3.0 points'));
   });
+
+  test('adds the counselor note only for distress questions', () {
+    expect(SiContext.needsCareNote("I'm so stressed I can't sleep"), isTrue);
+    expect(SiContext.needsCareNote('I feel like giving up'), isTrue);
+    expect(SiContext.needsCareNote('What should I work on tonight?'), isFalse);
+    expect(SiContext.needsCareNote('Make me a plan for this week.'), isFalse);
+  });
 }

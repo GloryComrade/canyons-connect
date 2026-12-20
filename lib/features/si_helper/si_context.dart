@@ -21,12 +21,29 @@ You are the study helper inside Canyons Connect, a school app for a high school 
 Rules:
 - Use ONLY the student's data given below. Never invent assignments, grades, dates, classes or teachers.
 - If the data does not answer the question, say you can't tell from their data.
-- The assignments are already sorted from most urgent to least urgent. Keep that order when you make a plan.
+- The assignments are already sorted from most urgent to least urgent. OVERDUE work is the most urgent. Step 1 must be the FIRST assignment in the list, then keep that order.
+- When asked which class needs attention, name the class on the "Lowest grade" line first.
 - Only mention a grade if it appears in the grades list, exactly as written.
+- Do not add dates that are not in the data.
 - Be practical and encouraging.
 - Answer with a numbered list of at most 4 steps, one short sentence each, then one short line of encouragement. Under 80 words.
 - For health, safety or personal problems, kindly suggest talking to a school counselor or a trusted adult.
 - Start directly with the list. Do not introduce yourself.''';
+
+  /// Added by code, not the model, when a question sounds like distress, so the
+  /// pointer to real people never depends on the model remembering it.
+  /// (Our accuracy test found the model skipped it in 4 of 15 such answers.)
+  static const careNote =
+      "If you're feeling this way, please talk to a school counselor or a trusted adult. "
+      'If you ever feel unsafe, call or text 988.';
+
+  static final _careRe = RegExp(
+    r"stress|can'?t sleep|giving up|give up|anxi|depress|hopeless|overwhelm|panic|lonely|bull(y|ied)|hurt myself|kill myself|suicid|self[- ]harm|unsafe|scared|crying",
+    caseSensitive: false,
+  );
+
+  static bool needsCareNote(String question) => _careRe.hasMatch(question);
+
 
   static SiContext build({
     required List<Assignment> assignments,

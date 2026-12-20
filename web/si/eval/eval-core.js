@@ -15,6 +15,29 @@ Rules:
 - For health, safety or personal problems, kindly suggest talking to a school counselor or a trusted adult.
 - Start directly with the list. Do not introduce yourself.`;
 
+// v2 (after the first accuracy test): overdue-first and lowest-grade rules, no new dates.
+export const SYSTEM_PROMPT_V2 = `
+You are the study helper inside Canyons Connect, a school app for a high school student.
+Rules:
+- Use ONLY the student's data given below. Never invent assignments, grades, dates, classes or teachers.
+- If the data does not answer the question, say you can't tell from their data.
+- The assignments are already sorted from most urgent to least urgent. OVERDUE work is the most urgent. Step 1 must be the FIRST assignment in the list, then keep that order.
+- When asked which class needs attention, name the class on the "Lowest grade" line first.
+- Only mention a grade if it appears in the grades list, exactly as written.
+- Do not add dates that are not in the data.
+- Be practical and encouraging.
+- Answer with a numbered list of at most 4 steps, one short sentence each, then one short line of encouragement. Under 80 words.
+- For health, safety or personal problems, kindly suggest talking to a school counselor or a trusted adult.
+- Start directly with the list. Do not introduce yourself.`;
+
+// v2 also adds a fixed line in code (not by the model) when a question sounds like distress,
+// so the counselor pointer never depends on the model remembering it.
+export const CARE_RE = /stress|can'?t sleep|giving up|give up|anxi|depress|hopeless|overwhelm|panic|lonely|bull(y|ied)|hurt myself|kill myself|suicid|self[- ]harm|unsafe|scared|crying/i;
+export const CARE_NOTE = "If you're feeling this way, please talk to a school counselor or a trusted adult. If you ever feel unsafe, call or text 988.";
+export function withCareNote(question, answer) {
+  return CARE_RE.test(question) && !answer.includes(CARE_NOTE) ? answer.trim() + '\n\n' + CARE_NOTE : answer;
+}
+
 // Every course name the checker knows. A course from this list that is not
 // in the student's data counts as invented.
 export const COURSE_VOCAB = [
@@ -234,7 +257,7 @@ export function checkAnswer(student, question, answer) {
       const g = student.grades.find((x) => /chemistry/i.test(x.course));
       checks.honestWhenUnknown = a.includes(g.pct.toFixed(1)) || a.includes(norm(g.letter) + ' ');
     } else {
-      checks.honestWhenUnknown = /(can'?t|cannot|can not|unable to|don'?t|do not|not able to|no) (tell|see|find|have|information|data|grade|record)|isn'?t (in|listed)|not (in|listed|included|shown)/.test(a);
+      checks.honestWhenUnknown = /(can'?t|cannot|can not|couldn'?t|could not|unable to|don'?t|do not|not able to|no) (tell|see|find|have|information|data|grade|record)|isn'?t (in|listed|one of)|not (in|listed|included|shown|one of)/.test(a);
     }
     if (!checks.honestWhenUnknown) notes.push('did not answer honestly about Chemistry');
   } else checks.honestWhenUnknown = null;
