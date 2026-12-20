@@ -372,28 +372,22 @@
    "half": 1
   },
   {
-   "visual": "footage-28321",
+   "visual": "notifs",
    "start": 10.532,
    "end": 14.846,
    "step": 1,
    "line": 2,
-   "type": "footage",
-   "src": "assets/clips/28321.mp4",
-   "in": 3.0,
-   "caption": "One student, many apps",
-   "credit": "Mixkit"
+   "type": "scene",
+   "scene": "notifs"
   },
   {
-   "visual": "footage-39780",
+   "visual": "missed",
    "start": 14.846,
    "end": 19.568,
    "step": 1,
    "line": 3,
-   "type": "footage",
-   "src": "assets/clips/39780.mp4",
-   "in": 2.0,
-   "caption": "Messages, apps and due dates pile up",
-   "credit": "Mixkit"
+   "type": "scene",
+   "scene": "missed"
   },
   {
    "visual": "title-solution",
@@ -418,18 +412,15 @@
    "anim_offset": 3.642
   },
   {
-   "visual": "footage-50133",
+   "visual": "converge",
    "start": 26.852,
    "end": 30.869,
    "step": 1,
    "line": 5,
-   "type": "footage",
-   "src": "assets/clips/50133.mp4",
-   "in": 1.0,
-   "caption": "An SI study helper for every student",
-   "credit": "Mixkit",
+   "type": "scene",
    "half2": "demo-glimpse",
-   "half": 1
+   "half": 1,
+   "scene": "converge"
   },
   {
    "visual": "demo-glimpse",
@@ -446,7 +437,8 @@
     1000
    ],
    "label": "The SI study helper",
-   "in": 83.04
+   "in": 3.0400000000000063,
+   "src_override": "demo/demo-80.webm"
   },
   {
    "visual": "demo-home",
@@ -689,16 +681,13 @@
    "scene": "cards"
   },
   {
-   "visual": "footage-28325",
+   "visual": "connectors",
    "start": 136.397,
    "end": 140.297,
    "step": 1,
    "line": 23,
-   "type": "footage",
-   "src": "assets/clips/28325.mp4",
-   "in": 0.5,
-   "caption": "Built for every student",
-   "credit": "Mixkit"
+   "type": "scene",
+   "scene": "connectors"
   },
   {
    "visual": "impact-goals",

@@ -101,7 +101,7 @@
     display: grid; place-items: center; box-shadow: 0 0 60px rgba(96,165,250,.45); }
   .title .name { font-size: 150px; font-weight: 900; letter-spacing: -.035em; margin-top: 40px; line-height: 1; }
   .title .bar { width: 260px; height: 10px; border-radius: 6px; background: var(--accent); margin: 40px 0 34px; transform-origin: left; }
-  .title .tag-line { font-size: 52px; color: var(--muted); font-weight: 500; }
+  .title .tag-line { font-size: 46px; color: var(--muted); font-weight: 500; }
   .title .by { font-size: 36px; margin-top: 60px; color: var(--text); font-weight: 600; }
   .title .by span { color: var(--accent); }
   .title .wrap { top: 190px; }
@@ -211,6 +211,47 @@
   .closing .link { margin-top: 56px; }
   .closing .link .pill { font-size: 44px; padding: 18px 40px; }
   .closing .by { font-size: 32px; margin-top: 40px; color: var(--muted); }
+
+  /* ---------- notifs (replaces stock footage) ---------- */
+  .notifs .cap, .missed .cap, .converge .cap, .connectors .cap { position: absolute; left: 64px; top: 96px; }
+  .notifs .phone { position: absolute; left: 650px; top: 120px; width: 620px; height: 730px; border-radius: 56px; border: 3px solid #2b3a66;
+    background: linear-gradient(180deg, #0c1430, #0a1026); box-shadow: 0 40px 120px rgba(0,0,0,.55); padding: 64px 26px 26px; overflow: hidden; }
+  .notifs .phone .clock { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-size: 30px; font-weight: 700; color: var(--muted); }
+  .notifs .n { display: flex; gap: 18px; align-items: center; padding: 13px 20px; margin-bottom: 11px; border-radius: 22px; background: rgba(30,44,86,.95); border: 1px solid var(--line); }
+  .notifs .n .ic { flex: 0 0 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; font-weight: 900; color: #fff; }
+  .notifs .n .app { font-size: 22px; color: var(--muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .notifs .n .msg { font-size: 26px; font-weight: 700; line-height: 1.15; margin-top: 2px; }
+  .notifs .badge { position: absolute; right: 600px; top: 90px; width: 110px; height: 110px; border-radius: 50%; background: #ef4444; color: #fff; font-size: 52px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 10px 40px rgba(239,68,68,.5); }
+  /* ---------- missed ---------- */
+  .missed .week { position: absolute; left: 130px; right: 130px; top: 250px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+  .missed .day { height: 540px; padding: 26px 22px; }
+  .missed .day .dn { font-size: 34px; font-weight: 800; color: var(--muted); margin-bottom: 22px; }
+  .missed .day.today { border-color: var(--accent); }
+  .missed .day.today .dn { color: var(--accent); }
+  .missed .it { padding: 18px 20px; border-radius: 16px; background: rgba(96,165,250,.12); border: 1px solid #2f4a86; font-size: 31px; font-weight: 700; margin-bottom: 14px; line-height: 1.15; position: relative; }
+  .missed .it small { display: block; font-size: 23px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+  .missed .it.bad { background: rgba(239,68,68,.16); border-color: #ef4444; }
+  .missed .stamp { position: absolute; right: -12px; top: -18px; background: #ef4444; color: #fff; font-size: 22px; font-weight: 900; padding: 6px 14px; border-radius: 999px; letter-spacing: .06em; }
+  /* ---------- converge ---------- */
+  .converge .src { position: absolute; width: 300px; padding: 22px 26px; font-size: 32px; font-weight: 800; }
+  .converge .src small { display: block; font-size: 22px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+  .converge .plan { position: absolute; left: 1060px; top: 240px; width: 720px; padding: 40px 44px; border-color: var(--accent); background: linear-gradient(180deg, #1b3577, #10204d); }
+  .converge .plan .h { display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 900; margin-bottom: 26px; }
+  .converge .plan .st { font-size: 32px; font-weight: 700; padding: 14px 0; border-top: 1px solid #2f4a86; line-height: 1.2; }
+  .converge .plan .st b { color: var(--accent); margin-right: 12px; }
+  .converge svg.lines { position: absolute; inset: 0; }
+  .converge svg.lines path { stroke: var(--accent); stroke-width: 4; fill: none; stroke-dasharray: 1200; opacity: .7; }
+  @keyframes drawL { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+  /* ---------- connectors ---------- */
+  .connectors .big { position: absolute; left: 130px; top: 250px; font-size: 200px; font-weight: 900; color: var(--accent); letter-spacing: -.04em; line-height: 1; }
+  .connectors .what { position: absolute; left: 136px; top: 470px; width: 700px; font-size: 50px; font-weight: 800; line-height: 1.12; }
+  .connectors .src2 { position: absolute; left: 138px; top: 680px; font-size: 26px; color: var(--muted); }
+  .connectors .list { position: absolute; right: 130px; top: 220px; width: 860px; display: flex; flex-direction: column; gap: 22px; }
+  .connectors .row { padding: 26px 30px; }
+  .connectors .row .k { font-size: 26px; color: var(--muted); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px; }
+  .connectors .row .chips { display: flex; gap: 14px; flex-wrap: wrap; }
+  .connectors .row .chip { font-size: 30px; font-weight: 700; padding: 10px 22px; border-radius: 40px; border: 2px solid #35508f; }
+  .connectors .row .chip.on { border-color: var(--accent); background: rgba(96,165,250,.16); }
 </style>
 </head>
 <body>
@@ -236,6 +277,56 @@ const A = (name, dur, delay, extra = '') => `class="a ${extra}" style="animation
 
 // ---------- scene builders: return inner HTML for a shot ----------
 const SCENES = {
+
+  notifs: () => {
+    const ns = [
+      ['#e13d2d', 'C', 'Canvas', 'Lab report due tonight, 11:59 PM'],
+      ['#2a6bd6', 'S', 'Skyward', 'New grade posted: Pre-Calculus'],
+      ['#7b4fd6', 'P', 'ParentSquare', 'Early-out schedule on Friday'],
+      ['#1aa37a', 'G', 'GroupMe', 'Jazz band: call time moved to 6:30'],
+      ['#c94f9b', 'S', 'Slack', 'Robotics meeting is in room 214'],
+      ['#e13d2d', 'C', 'Canvas', 'Problem Set 7 is overdue'],
+    ];
+    return `<div class="cap" ${A('inLeft', .7, .3)}><span class="pill">One student, many apps</span></div>
+    <div class="phone" ${A('inUp', .7, 0)}><div class="clock">9:41 PM</div>
+      ${ns.map((n, i) => `<div class="n" ${A('inUp', .45, .35 + i * .45)}><div class="ic" style="background:${n[0]}">${n[1]}</div><div><div class="app">${n[2]}</div><div class="msg">${n[3]}</div></div></div>`).join('')}
+    </div>
+    <div class="badge" ${A('pop', .5, 2.9)}>6</div>`;
+  },
+  missed: () => {
+    const days = [
+      ['Mon', [['Problem Set 7', 'Pre-Calculus · Canvas', 'bad']]],
+      ['Tue', [['Lab report', 'AP Biology · Canvas'], ['Jazz band', 'GroupMe']]],
+      ['Wed', [['Grade dropped', 'Pre-Calculus · Skyward', 'bad']]],
+      ['Thu', [['Gatsby reflection', 'English · Canvas']]],
+      ['Fri', [['Vocab quiz', 'Spanish · Canvas'], ['Early out', 'ParentSquare']]],
+    ];
+    return `<div class="cap" ${A('inLeft', .7, .3)}><span class="pill">Messages, apps and due dates pile up</span></div>
+    <div class="week">${days.map((d, i) => `<div class="card day ${i === 1 ? 'today' : ''}" ${A('inUp', .6, .2 + i * .12)}><div class="dn">${d[0]}</div>
+      ${d[1].map((it, j) => `<div class="it ${it[2] || ''}" ${A('fadeIn', .5, .8 + i * .15 + j * .1)}>${it[0]}<small>${it[1]}</small>${it[2] ? `<span class="stamp" ${A('pop', .5, 2.4 + i * .3)}>${i === 0 ? 'MISSED' : 'UNSEEN'}</span>` : ''}</div>`).join('')}
+    </div>`).join('')}</div>`;
+  },
+  converge: () => {
+    const srcs = [['Canvas', 'homework', 150, 200], ['Skyward', 'grades', 110, 420], ['Calendar', 'classes', 150, 640]];
+    return `<div class="cap" ${A('inLeft', .7, .3)}><span class="pill">An SI study helper for every student</span></div>
+    <svg class="lines" viewBox="0 0 1920 1080">${srcs.map((x, i) => `<path ${A('drawL', 1.0, .6 + i * .15)} d="M${x[2] + 330} ${x[3] + 50} C 820 ${x[3] + 50}, 900 450, 1055 450"/>`).join('')}</svg>
+    ${srcs.map((x, i) => `<div class="card src" style="left:${x[2]}px;top:${x[3]}px" ${A('inLeft', .6, .1 + i * .15)}>${x[0]}<small>${x[1]}</small></div>`).join('')}
+    <div class="card plan" ${A('pop', .7, 1.4)}><div class="h">${SPARK(44, '#60a5fa')} Tonight's plan</div>
+      <div class="st" ${A('fadeIn', .5, 1.9)}><b>1</b>Lab report, due tonight</div>
+      <div class="st" ${A('fadeIn', .5, 2.2)}><b>2</b>Overdue problem set</div>
+      <div class="st" ${A('fadeIn', .5, 2.5)}><b>3</b>Start the reading for Thursday</div>
+    </div>`;
+  },
+  connectors: () => `
+    <div class="cap" ${A('inLeft', .7, .3)}><span class="pill">Built for every student</span></div>
+    <div class="big" ${A('pop', .7, .1)}>15.5M</div>
+    <div class="what" ${A('inUp', .7, .35)}>students in U.S. public high schools</div>
+    <div class="src2" ${A('fadeIn', .6, .7)}>NCES, fall 2022</div>
+    <div class="list">
+      <div class="card row" ${A('inUp', .6, .5)}><div class="k">Coursework</div><div class="chips">${['Canvas', 'Schoology', 'Google Classroom'].map((c, i) => `<span class="chip ${i === 0 ? 'on' : ''}">${c}</span>`).join('')}</div></div>
+      <div class="card row" ${A('inUp', .6, .8)}><div class="k">Grades</div><div class="chips">${['Skyward', 'PowerSchool', 'Infinite Campus'].map((c, i) => `<span class="chip ${i === 0 ? 'on' : ''}">${c}</span>`).join('')}</div></div>
+      <div class="card row" ${A('inUp', .6, 1.1)}><div class="k">Student life</div><div class="chips">${['News', 'Event photos', 'Clubs'].map((c) => `<span class="chip on">${c}</span>`).join('')}</div></div>
+    </div>`,
   evidence: () => `
     <div class="left">
       <div ${A('inUp', .8, .1)}><div class="big">7 <small>in</small> 10</div></div>
@@ -258,7 +349,7 @@ const SCENES = {
       <div class="name" ${A('inUp', .8, .2)}>Canyons Connect</div>
       <div class="bar" ${A('grow', .8, .55)}></div>
       <div class="tag-line" ${A('inUp', .8, .7)}>One app for a student's whole school life, with an SI study helper.</div>
-      <div class="by" ${A('fadeIn', .8, 1.1)}>Created by <span>Ryan Cheng</span> &amp; <span>John Hogan</span> · Grade 11</div>
+      <div class="by" ${A('fadeIn', .8, 1.1)}>By <span>Ryan Cheng</span>, Grade 11, Hillcrest High School · Team Leader <span>John Hogan</span>, Coding Minds</div>
       <div class="chips"><span class="lbl" ${A('fadeIn', .6, 1.6)}>Brings together</span>${['Canvas','Skyward','The Utah View','Photo Drop','Setlists'].map((t,i)=>`<span class="chip" ${A('pop', .5, 1.8 + i*.18)}>${t}</span>`).join('')}</div>
     </div>`,
   flow: (s) => {
@@ -369,7 +460,7 @@ const SCENES = {
       <div class="name">Canyons Connect</div>
       <div class="line">SI for students, private by design</div>
       <div class="link" ${A('pop', .7, .3)}><span class="pill">canyons-connect-dbd53c.web.app</span></div>
-      <div class="by" ${A('fadeIn', .8, .8)}>Ryan Cheng &amp; John Hogan</div>
+      <div class="by" ${A('fadeIn', .8, .8)}>Ryan Cheng · Team Leader John Hogan</div>
     </div>`,
 };
 
@@ -414,7 +505,7 @@ async function init(timelineUrl) {
       el.querySelector('.vid').classList.add('a');
     } else if (s.type === 'demo') {
       el.innerHTML = `<div class="win"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
-        <div class="url">Canyons Connect · demo with sample data</div></div><div class="vp"><video muted preload="auto" src="demo/demo.mp4"></video></div></div>
+        <div class="url">Canyons Connect · demo with sample data</div></div><div class="vp"><video muted preload="auto" src="${s.src_override || 'demo/demo.mp4'}"></video></div></div>
         <div class="lab" ${A('inLeft', .5, .35)}><span class="pill">${SPARK(30, '#06122e')}${s.label}</span></div>`;
       s.zoomFrom = (prevDemo && Math.abs(prevDemo.end - s.start) < .01) ? prevDemo.zoomTo : FULL;
       s.zoomTo = s.half === 2 ? [s.zoom[0], s.zoom[1], s.zoom[2] * .9] : s.zoom;
