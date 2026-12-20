@@ -209,7 +209,7 @@ export function checkAnswer(student, question, answer) {
 
   // 3. No invented dates: every "Dec 18" / "December 18" and weekday must be in the data
   // (weekdays are allowed if they fall within the next 7 days, since plans say "Thursday").
-  const dateRe = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/g;
+  const dateRe = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|tember|t|ober|ember|\.)?\s+(\d{1,2})\b/g;
   const badDates = [];
   for (const m of a.matchAll(dateRe)) {
     const key = `${m[1]} ${parseInt(m[2], 10)}`;
