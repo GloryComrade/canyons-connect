@@ -1,6 +1,7 @@
 // Runs the SI accuracy test in real Chrome (WebGPU) and saves the results.
 // Usage (from this folder):  npm i playwright@1 --no-save && node run-on-mac.mjs
 // Optional: MODELS="Llama-3.2-3B-Instruct-q4f16_1-MLC:3,Qwen2.5-1.5B-Instruct-q4f16_1-MLC:2"
+// PROMPT=v3 (default), v2 or v1 picks the rules version.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +38,7 @@ for (const [model, repeats] of runs) {
   // Model shards that finished downloading stay cached, so a failed download is retried.
   for (let attempt = 1; attempt <= tries; attempt++) {
     console.log(`\n=== ${model} × ${repeats} (attempt ${attempt})`);
-    await page.goto(`http://localhost:8812${pagePath}?model=${model}&repeats=${repeats}&auto=1`);
+    await page.goto(`http://localhost:8812${pagePath}?model=${model}&repeats=${repeats}&prompt=${process.env.PROMPT || "v3"}&auto=1`);
     let last = '';
     const t0 = Date.now();
     var st;
