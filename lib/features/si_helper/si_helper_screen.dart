@@ -7,6 +7,7 @@ import '../../data/providers.dart';
 import '../../design_system/ds.dart';
 import 'si_context.dart';
 import 'si_engine.dart';
+import 'si_example_card.dart';
 
 /// SI study helper: answers questions like "What should I work on tonight?"
 /// from the student's own assignments, grades and calendar, using an open
@@ -22,6 +23,12 @@ class _Turn {
   _Turn(this.question);
   final String question;
   String answer = '';
+
+  /// Pointer to real people, shown above the answer (and even if it fails).
+  String? careNote;
+
+  /// The whole reply is [SiContext.crisisNote]; the model was not asked.
+  bool crisis = false;
   bool done = false;
   String? error;
 }
@@ -65,7 +72,7 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
         }
       });
     } catch (e) {
-      _loadError = 'The helper could not start on this device. ($e)';
+      _loadError = siLoadErrorMessage(e);
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -82,6 +89,16 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
     if (q.isEmpty || _busy) return;
     _input.clear();
     final turn = _Turn(q);
+    // Safety first: decided by code before the model or any homework line.
+    if (SiContext.isCrisis(q)) {
+      setState(() => _turns.add(turn
+        ..crisis = true
+        ..careNote = SiContext.crisisNote
+        ..done = true));
+      _scrollToEnd();
+      return;
+    }
+    if (SiContext.needsCareNote(q)) turn.careNote = SiContext.careNote;
     setState(() {
       _busy = true;
       _turns.add(turn);
@@ -102,9 +119,6 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
     }
     if (mounted) {
       setState(() {
-        if (turn.error == null && SiContext.needsCareNote(q)) {
-          turn.answer = '${turn.answer.trim()}\n\n${SiContext.careNote}';
-        }
         turn.done = true;
         _busy = false;
       });
@@ -153,11 +167,15 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
                       Space.vMd,
                       _dataCard(c),
                       Space.vLg,
-                      if (!_engine.isSupported)
-                        _unsupported(c)
-                      else if (!ready)
-                        _turnOnCard(c)
-                      else ...[
+                      if (!_engine.isSupported) ...[
+                        _unsupported(c),
+                        Space.vMd,
+                        const SiExampleCard(),
+                      ] else if (!ready) ...[
+                        _turnOnCard(c),
+                        Space.vMd,
+                        const SiExampleCard(),
+                      ] else ...[
                         if (_turns.isEmpty) ...[
                           Text('Try asking', style: AppType.label.copyWith(color: c.textTertiary)),
                           Space.vSm,
@@ -197,7 +215,7 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
           Space.hMd,
           Expanded(
             child: Text(
-              'Runs on this device. Your grades and assignments never leave it.',
+              'The SI runs on this device. Your grades and questions are never sent to an SI service.',
               style: AppType.body.copyWith(color: c.textPrimary),
             ),
           ),
@@ -314,13 +332,21 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
               ],
             ),
             Space.vSm,
-            if (t.error != null)
+            if (t.careNote != null) ...[
+              Text(t.careNote!,
+                  style: AppType.body.copyWith(
+                      color: c.textPrimary, height: 1.45, fontWeight: FontWeight.w600)),
+              if (!t.crisis) Space.vMd,
+            ],
+            if (t.crisis)
+              const SizedBox.shrink()
+            else if (t.error != null)
               Text(t.error!, style: AppType.body.copyWith(color: c.danger))
             else if (answer.isEmpty)
               Text('Thinking…', style: AppType.body.copyWith(color: c.textTertiary))
             else
               Text(answer, style: AppType.body.copyWith(color: c.textPrimary, height: 1.45)),
-            if (t.done && t.error == null) ...[
+            if (t.done && t.error == null && !t.crisis) ...[
               Space.vSm,
               Text(
                 'SI can make mistakes. Check due dates in Canvas.',

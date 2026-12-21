@@ -21,6 +21,9 @@ class AppConfig {
   /// Set by main() once Firebase has been initialized with real options.
   static bool firebaseInitialized = false;
 
+  /// Set by main(): the demo was already open before this page load.
+  static bool demoWasOpen = false;
+
   /// Force mock mode even when Firebase is configured:
   /// `--dart-define=USE_MOCK_DATA=true`.
   static const bool forceMock =

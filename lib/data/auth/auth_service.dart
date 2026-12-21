@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Minimal auth identity surfaced to the app.
 class AuthUser {
@@ -25,7 +26,25 @@ abstract class AuthService {
 
 /// Demo auth used when Firebase isn't configured. Starts signed out so the
 /// sign-in screen is exercised; "Google" immediately signs in as the demo user.
+/// With [remember] (the /demo/ build) a page refresh keeps the demo open.
 class MockAuthService implements AuthService {
+  MockAuthService({bool signedIn = false, this.remember = false})
+      : _user = signedIn ? _demoUser : null;
+
+  static const _openKey = 'demo_open';
+  final bool remember;
+
+  /// Whether the demo was open before this page load.
+  static Future<bool> wasOpen() async =>
+      (await SharedPreferences.getInstance()).getBool(_openKey) ?? false;
+
+  Future<void> _saveOpen(bool open) async {
+    if (!remember) return;
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_openKey, open);
+    } catch (_) {/* storage blocked: the demo just won't survive a refresh */}
+  }
+
   final _controller = StreamController<AuthUser?>.broadcast();
   AuthUser? _user;
 
@@ -48,6 +67,7 @@ class MockAuthService implements AuthService {
     await Future.delayed(const Duration(milliseconds: 500));
     _user = _demoUser;
     _controller.add(_user);
+    await _saveOpen(true);
   }
 
   @override
@@ -63,6 +83,7 @@ class MockAuthService implements AuthService {
   Future<void> signOut() async {
     _user = null;
     _controller.add(null);
+    await _saveOpen(false);
   }
 }
 

@@ -14,3 +14,7 @@ points to a counselor for well-being questions; ≤4 steps.
 
 The checks are deliberately simple pattern matches, so read the "Every answer" list too:
 a check can miss a made-up detail written in an unusual way.
+
+Known gaps in the December 20 (v3) results: "most urgent first" looks at the "Start here"
+line that the code adds. In 9 of the 24 plans, step 1 then named a different assignment than
+that line. The app's crisis and distress word check is also now wider than the one tested here.

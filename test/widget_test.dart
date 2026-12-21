@@ -1,9 +1,11 @@
 import 'package:canyons_connect/app.dart';
 import 'package:canyons_connect/core/utils/date_format.dart';
+import 'package:canyons_connect/data/auth/auth_service.dart';
 import 'package:canyons_connect/features/schedule/bell_schedule.dart';
 import 'package:canyons_connect/models/models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 ClassPeriod _cp(String label, int idx, String name) => ClassPeriod(
       id: 'cp$idx',
@@ -93,5 +95,16 @@ void main() {
 
     expect(find.text('Canyons Connect'), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
+  });
+
+  test('the demo stays open after a refresh, until sign-out', () async {
+    SharedPreferences.setMockInitialValues({});
+    final auth = MockAuthService(remember: true);
+    expect(auth.currentUser, isNull);
+    await auth.signInWithGoogle();
+    expect(await MockAuthService.wasOpen(), isTrue);
+    expect(MockAuthService(signedIn: true).currentUser, isNotNull);
+    await auth.signOut();
+    expect(await MockAuthService.wasOpen(), isFalse);
   });
 }

@@ -19,7 +19,12 @@ import 'mock/mock_repository.dart';
 // ---------------------------------------------------------------------------
 
 final authServiceProvider = Provider<AuthService>((ref) {
-  if (AppConfig.useMockData) return MockAuthService();
+  if (AppConfig.useMockData) {
+    return MockAuthService(
+      signedIn: AppConfig.demoWasOpen,
+      remember: AppConfig.forceMock,
+    );
+  }
   return FirebaseAuthService(FirebaseAuth.instance);
 });
 

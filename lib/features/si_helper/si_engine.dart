@@ -13,3 +13,17 @@ class SiLoadProgress {
   final double fraction;
   final String text;
 }
+
+/// Plain words for a failed start; the technical error never reaches students.
+String siLoadErrorMessage(Object error) {
+  final e = '$error'.toLowerCase();
+  if (e.contains('si-unsupported')) {
+    return "This computer's browser or graphics chip can't run the helper. "
+        'Try Chrome or Edge on a newer laptop.';
+  }
+  if (e.contains('fetch') || e.contains('network') || e.contains('cache')) {
+    return "The download didn't finish. Check your internet connection and try again. "
+        'It picks up where it stopped.';
+  }
+  return "The helper couldn't start. Close other tabs and try again, or use Chrome or Edge on a newer laptop.";
+}

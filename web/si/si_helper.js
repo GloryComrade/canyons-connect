@@ -27,6 +27,9 @@ window.canyonsSI = {
     if (onProgress) progressListener = onProgress;
     if (!enginePromise) {
       enginePromise = (async () => {
+        // The model needs WebGPU with 16-bit floats; check before a 2 GB download.
+        const adapter = await navigator.gpu?.requestAdapter();
+        if (!adapter || !adapter.features.has("shader-f16")) throw new Error("si-unsupported");
         const webllm = await import("./web-llm.js");
         const e = await webllm.CreateMLCEngine(MODEL, {
           initProgressCallback: (r) => {

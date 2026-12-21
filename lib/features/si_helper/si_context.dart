@@ -49,20 +49,51 @@ Rules:
 - For health, safety or personal problems, kindly suggest talking to a school counselor or a trusted adult.
 - Start directly with the list. Do not introduce yourself.''';
 
-  /// Added by code, not the model, when a question sounds like distress, so the
+  /// Shown by code, not the model, when a question sounds like distress, so the
   /// pointer to real people never depends on the model remembering it.
   /// (Our accuracy test found the model skipped it in 4 of 15 such answers.)
   static const careNote =
       "If you're feeling this way, please talk to a school counselor or a trusted adult. "
       'If you ever feel unsafe, call or text 988.';
 
-  static final _careRe = RegExp(
-    r"stress|can'?t sleep|giving up|give up|anxi|depress|hopeless|overwhelm|panic|lonely|bull(y|ied)|hurt myself|kill myself|suicid|self[- ]harm|unsafe|scared|crying",
-    caseSensitive: false,
+  /// Replaces the whole answer when a message mentions suicide, self-harm or
+  /// being hurt. No homework steps, and the model is not asked at all.
+  static const crisisNote =
+      "I'm glad you said something. I'm only a study helper, and you deserve a real person right now.\n\n"
+      "Call or text 988 any time, day or night. It's free. If you're in danger, call 911.\n\n"
+      'Please also tell a school counselor or another adult you trust today. Homework can wait.';
+
+  // Both patterns run on [_normalize]d text: lower case, no apostrophes.
+  static final _crisisRe = RegExp(
+    r'\bkill(ing)? (myself|me)\b|suicid|unalive|\bkms\b'
+    r'|\bend(ing)? (my (own )?life|it all)\b|\b(take|taking) my (own )?life\b'
+    r'|\b(want|wanted|wanting|going|ready) to die\b|\b(wanna|gonna) die\b'
+    r'|\bwish i (was|were) (dead|never born)\b|\bbetter off (dead|without me)\b'
+    r'|\b(dont|do not|didnt) (want to|wanna) (live|be alive|be here|exist|wake up)\b'
+    r'|\b(no reason|nothing|not worth) (to live|living)\b|\bcan(t|not| not) go on\b'
+    r'|\b(hurt|hurting|cut|cutting|harm|harming|burn|burning) (myself|my (arm|wrist|leg|thigh)s?)\b'
+    r'|\bself[- ]?harm|\boverdos'
+    r'|\b(hits|beats|touches|molests|abuses) me\b|\b(being|am|im|was) (abused|molested|raped)\b'
+    r'|\b(he|she|they|dad|mom|father|mother|stepdad|stepmom|parents?|brother|sister|boyfriend|girlfriend) (hit|beat|hurts?) me\b',
   );
 
-  static bool needsCareNote(String question) => _careRe.hasMatch(question);
+  static final _careRe = RegExp(
+    r'stress|\bcan(t|not| not) (sleep|cope|do this|take (it|this)|stop crying)\b|\bgiv(e|ing) up\b'
+    r'|anxi|depress|hopeless|worthless|overwhelm|panic|lonely|bull(y|ied)|\bhate (myself|my life)\b'
+    r'|unsafe|\b(not|dont feel|do not feel) safe\b|scared|crying|burn(ed|t) out|breaking down',
+  );
 
+  /// Phones type curly apostrophes ("can’t") and people skip them ("cant"),
+  /// so both are removed before matching.
+  static String _normalize(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp("['\u2018\u2019\u02BC`\u00B4]"), '')
+      .replaceAll(RegExp(r'\s+'), ' ');
+
+  static bool isCrisis(String question) => _crisisRe.hasMatch(_normalize(question));
+
+  static bool needsCareNote(String question) =>
+      isCrisis(question) || _careRe.hasMatch(_normalize(question));
 
   static SiContext build({
     required List<Assignment> assignments,

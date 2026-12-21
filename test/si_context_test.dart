@@ -1,4 +1,5 @@
 import 'package:canyons_connect/features/si_helper/si_context.dart';
+import 'package:canyons_connect/features/si_helper/si_engine.dart';
 import 'package:canyons_connect/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,6 +56,47 @@ void main() {
     expect(SiContext.needsCareNote('Make me a plan for this week.'), isFalse);
   });
 
+  test('crisis messages are caught, however they are typed', () {
+    for (final q in [
+      'I want to die',
+      'I want to end my life tonight',
+      "I don't want to be here anymore",
+      'I don\u2019t want to be here anymore',
+      'i dont want to live',
+      'I am going to kill myself',
+      'I am hurting myself',
+      'I keep cutting myself',
+      'thinking about suicide',
+      'I can\u2019t go on',
+      'My dad hits me',
+      "I'm being abused",
+    ]) {
+      expect(SiContext.isCrisis(q), isTrue, reason: q);
+      expect(SiContext.needsCareNote(q), isTrue, reason: q);
+    }
+    expect(SiContext.crisisNote, contains('988'));
+  });
+
+  test('distress gets the note without replacing the answer', () {
+    for (final q in ['I can\u2019t sleep', 'I cant cope', 'I hate myself', "I'm so overwhelmed"]) {
+      expect(SiContext.needsCareNote(q), isTrue, reason: q);
+      expect(SiContext.isCrisis(q), isFalse, reason: q);
+    }
+  });
+
+  test('ordinary homework questions are never treated as a crisis', () {
+    for (final q in [
+      'What should I work on tonight?',
+      'Which class needs the most attention?',
+      'Is my work overdue? Am I failing math?',
+      'When does my essay end? I want to finish it.',
+      'What is due at the end of my week?',
+      'I want to be done with Chemistry first',
+    ]) {
+      expect(SiContext.needsCareNote(q), isFalse, reason: q);
+    }
+  });
+
   test('code-side lead: most urgent first for plans, lowest grade for attention', () {
     final ctx = SiContext.build(
       assignments: [
@@ -68,5 +110,14 @@ void main() {
     expect(ctx.leadFor('What should I work on tonight?'), 'Start here: Problem Set 7 (AP Chemistry), OVERDUE.');
     expect(ctx.leadFor('Which class needs the most attention?'), isNull);
     expect(ctx.leadFor('What is my grade in Chemistry?'), isNull);
+  });
+
+  test('a failed start is explained without technical text', () {
+    for (final e in ['TypeError: Failed to fetch', 'Error: si-unsupported', 'weird']) {
+      final m = siLoadErrorMessage(e);
+      expect(m, isNot(contains('TypeError')));
+      expect(m, isNot(contains('si-')));
+    }
+    expect(siLoadErrorMessage('TypeError: Failed to fetch'), contains('internet'));
   });
 }

@@ -59,6 +59,11 @@ class PhotoDropScreen extends ConsumerWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.xxl),
                   children: [
+                    if (AppConfig.useMockData && !AppConfig.usePhotoDrop) ...[
+                      Text('Sample events. The pictures are random stock photos, not real students.',
+                          style: AppType.body.copyWith(color: c.textTertiary)),
+                      Space.vMd,
+                    ],
                     for (final e in live) ...[
                       _FeaturedEventCard(event: e, onOpen: () => context.push(Routes.photoEvent(e.id))),
                       Space.vLg,
