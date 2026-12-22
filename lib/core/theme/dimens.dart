@@ -52,6 +52,7 @@ class Layout {
 
   static const double maxContentWidth = 1200;
   static const double readableWidth = 720; // long-form reading (Utah View)
+  static const double dashboardWidth = 880; // Home: keeps due times near their titles
   static const double compactBreakpoint = 640;
   static const double tabletBreakpoint = 905;
 }

@@ -62,10 +62,14 @@ class AssignmentTile extends StatelessWidget {
                   runSpacing: Space.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(a.course, style: AppType.body.copyWith(color: c.textTertiary)),
+                    // Source reads as metadata, not a tag: one boxed chip per
+                    // row turned every list into a wall of identical labels.
+                    Text(
+                      '${a.course} · ${a.source.label}',
+                      style: AppType.body.copyWith(color: c.textTertiary),
+                    ),
                     if (a.isIbTask)
                       const AppChip(label: 'IB', tone: ChipTone.accent),
-                    AppChip(label: a.source.label, tone: ChipTone.neutral),
                   ],
                 ),
                 if (onOpenCanvas != null) ...[
@@ -82,7 +86,9 @@ class AssignmentTile extends StatelessWidget {
           ),
           Space.hSm,
           Text(
-            overdue ? 'Overdue' : dueLabel,
+            // Overdue rows already sit under an "Overdue" heading or carry red
+            // text; saying when it was due is the useful part.
+            overdue ? 'Due ${Dates.relativeDay(a.dueAt).toLowerCaseIfRelative()}' : dueLabel,
             style: AppType.label.copyWith(
               color: overdue ? c.danger : c.textSecondary,
             ),
@@ -119,12 +125,29 @@ class _StatusIndicator extends StatelessWidget {
     );
 
     if (onChanged == null) {
+      // Synced from the LMS and not editable here, so it must not look like a
+      // checkbox. A status glyph says "done / not yet" without inviting a tap.
       return Semantics(
         checked: checked,
         label: checked ? 'Done' : 'To do',
         child: Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: box,
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: checked
+                ? Icon(Icons.check_circle, size: 20, color: c.success)
+                : Center(
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: c.textTertiary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+          ),
         ),
       );
     }
@@ -143,4 +166,10 @@ class _StatusIndicator extends StatelessWidget {
       ),
     );
   }
+}
+
+extension on String {
+  /// "Yesterday" -> "yesterday", but leaves weekdays and dates capitalised.
+  String toLowerCaseIfRelative() =>
+      (this == 'Today' || this == 'Tomorrow' || this == 'Yesterday') ? toLowerCase() : this;
 }

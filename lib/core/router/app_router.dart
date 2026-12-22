@@ -19,6 +19,7 @@ import '../../features/search/search_screen.dart';
 import '../../features/setlists/setlist_detail_screen.dart';
 import '../../features/setlists/setlist_editor_screen.dart';
 import '../../features/setlists/setlists_screen.dart';
+import '../../features/si_helper/si_helper_screen.dart';
 import '../../features/utah_view/utah_view_screen.dart';
 import '../../shell/app_shell.dart';
 import 'routes.dart';
@@ -52,6 +53,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.search,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: Routes.siHelper,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const SiHelperScreen(),
       ),
       GoRoute(
         path: Routes.photoEventPattern,

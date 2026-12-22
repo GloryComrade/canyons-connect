@@ -37,15 +37,16 @@ class GreetingHeader extends ConsumerWidget {
         const SizedBox(height: 2),
         Row(
           children: [
-            Expanded(
+            // Pill sits beside the date it describes, not pushed to the far
+            // edge (on desktop it ended up a screen-width away).
+            Flexible(
               child: Text(
                 Dates.fullDate(now),
                 style: AppType.body.copyWith(color: c.textSecondary),
               ),
             ),
-            _DayTypePill(label: dayType.label),
             Space.hSm,
-            const _WeatherChip(),
+            _DayTypePill(label: dayType.label),
           ],
         ),
       ],
@@ -67,24 +68,6 @@ class _DayTypePill extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: Text(label, style: AppType.label.copyWith(color: c.accent)),
-    );
-  }
-}
-
-/// Illustrative weather. Wire a weather API (key via dart-define) to make live.
-class _WeatherChip extends StatelessWidget {
-  const _WeatherChip();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.wb_sunny_outlined, size: 16, color: c.textTertiary),
-        Space.hXs,
-        Text('68°', style: AppType.label.copyWith(color: c.textSecondary)),
-      ],
     );
   }
 }

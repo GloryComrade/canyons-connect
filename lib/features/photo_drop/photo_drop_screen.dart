@@ -2,6 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/config/app_config.dart';
 
 import '../../core/router/routes.dart';
 import '../../core/utils/date_format.dart';
@@ -19,12 +22,24 @@ class PhotoDropScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(title: const Text('Photo Drop')),
+      appBar: AppBar(
+        title: const Text('Photo Drop'),
+        actions: [
+          if (AppConfig.usePhotoDrop)
+            IconButton(
+              tooltip: 'Open Photo Drop',
+              icon: const Icon(Icons.open_in_new),
+              onPressed: () => launchUrl(
+                  ref.read(photoDropClientProvider).albumUri(AppConfig.photoDropRootAlbum),
+                  mode: LaunchMode.externalApplication),
+            ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
+            constraints: const BoxConstraints(maxWidth: Layout.readableWidth),
             child: async.when(
               loading: () => const Padding(padding: EdgeInsets.all(Space.md), child: SkeletonList(rows: 4)),
               error: (e, _) => ErrorStateView(onRetry: () => ref.invalidate(photoEventsProvider)),
@@ -38,18 +53,29 @@ class PhotoDropScreen extends ConsumerWidget {
                 }
                 final live = events.where((e) => e.isLive).toList();
                 final rest = events.where((e) => !e.isLive).toList();
-                return ListView(
+                return RefreshIndicator(
+                  onRefresh: () => ref.refresh(photoEventsProvider.future),
+                  child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.xxl),
                   children: [
+                    if (AppConfig.useMockData && !AppConfig.usePhotoDrop) ...[
+                      Text('Sample events. The pictures are random stock photos, not real students.',
+                          style: AppType.body.copyWith(color: c.textTertiary)),
+                      Space.vMd,
+                    ],
                     for (final e in live) ...[
                       _FeaturedEventCard(event: e, onOpen: () => context.push(Routes.photoEvent(e.id))),
                       Space.vLg,
                     ],
-                    Text('Recent drops', style: AppType.title.copyWith(color: c.textPrimary)),
-                    Space.vSm,
+                    if (rest.isNotEmpty) ...[
+                      Text('Recent drops', style: AppType.title.copyWith(color: c.textPrimary)),
+                      Space.vSm,
+                    ],
                     for (final e in rest)
                       _EventRow(event: e, onOpen: () => context.push(Routes.photoEvent(e.id))),
                   ],
+                  ),
                 );
               },
             ),
@@ -87,7 +113,7 @@ class _FeaturedEventCard extends StatelessWidget {
                   CachedNetworkImage(
                     imageUrl: event.coverUrl!,
                     fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(color: c.surfaceVariant),
+                    placeholder: (_, _) => const ImageSkeleton(),
                     errorWidget: (_, _, _) => Container(color: c.surfaceVariant),
                   ),
                 Positioned(
@@ -173,7 +199,7 @@ class _EventRow extends StatelessWidget {
                 width: 64,
                 height: 64,
                 child: event.coverUrl != null
-                    ? CachedNetworkImage(imageUrl: event.coverUrl!, fit: BoxFit.cover)
+                    ? CachedNetworkImage(imageUrl: event.coverUrl!, fit: BoxFit.cover, placeholder: (_, _) => const ImageSkeleton())
                     : Container(color: c.surfaceVariant),
               ),
             ),

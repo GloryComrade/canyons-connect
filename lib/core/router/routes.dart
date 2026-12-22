@@ -16,6 +16,7 @@ class Routes {
   // Pushed (above the shell)
   static const connections = '/connections';
   static const search = '/search';
+  static const siHelper = '/si-helper';
 
   static const photoEventPattern = '/photo-event/:id';
   static String photoEvent(String id) => '/photo-event/$id';

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'data/auth/auth_service.dart';
 import 'data/canvas/canvas_token_store.dart';
 import 'firebase_options.dart';
 
@@ -30,6 +31,13 @@ Future<void> main() async {
   try {
     await CanvasTokenStore.instance.load().timeout(const Duration(seconds: 3));
   } catch (_) {}
+
+  if (AppConfig.forceMock) {
+    try {
+      AppConfig.demoWasOpen =
+          await MockAuthService.wasOpen().timeout(const Duration(seconds: 2));
+    } catch (_) {}
+  }
 
   runApp(const ProviderScope(child: CanyonsApp()));
 }

@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/config/app_config.dart';
 
 import '../../core/utils/date_format.dart';
 import '../../data/providers.dart';
@@ -29,11 +32,16 @@ class PhotoEventScreen extends ConsumerWidget {
       backgroundColor: c.background,
       appBar: AppBar(title: Text(event?.title ?? 'Photo Drop')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addPhotos(context, ref, eventId),
+        // Photo Drop drops upload in Photo Drop itself (it owns sign-in and
+        // storage); the photos then show up here on refresh.
+        onPressed: AppConfig.usePhotoDrop
+            ? () => launchUrl(ref.read(photoDropClientProvider).albumUri(eventId),
+                mode: LaunchMode.externalApplication)
+            : () => _addPhotos(context, ref, eventId),
         backgroundColor: c.accent,
         foregroundColor: c.onAccent,
-        icon: const Icon(Icons.add_a_photo_outlined),
-        label: const Text('Add photos'),
+        icon: Icon(AppConfig.usePhotoDrop ? Icons.open_in_new : Icons.add_a_photo_outlined),
+        label: Text(AppConfig.usePhotoDrop ? 'Add in Photo Drop' : 'Add photos'),
       ),
       body: SafeArea(
         top: false,
@@ -44,7 +52,10 @@ class PhotoEventScreen extends ConsumerWidget {
               loading: () => const LoadingStateView(label: 'Loading photos…'),
               error: (e, _) => ErrorStateView(onRetry: () => ref.invalidate(photosProvider(eventId))),
               data: (photos) {
-                return CustomScrollView(
+                return RefreshIndicator(
+                  onRefresh: () => ref.refresh(photosProvider(eventId).future),
+                  child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     SliverToBoxAdapter(
                       child: Padding(
@@ -79,6 +90,7 @@ class PhotoEventScreen extends ConsumerWidget {
                         ),
                       ),
                   ],
+                  ),
                 );
               },
             ),

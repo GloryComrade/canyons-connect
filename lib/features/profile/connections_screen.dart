@@ -41,9 +41,9 @@ class ConnectionsScreen extends ConsumerWidget {
                       Space.hSm,
                       Expanded(
                         child: Text(
-                          'Connect each app once. Passwords are encrypted on the '
-                          'server. A Canvas access token stays in this device\'s '
-                          'secure storage and is never uploaded.',
+                          'Canyons Connect never asks for your school passwords. '
+                          'A Canvas access token stays on this device and is never '
+                          'uploaded.',
                           style: AppType.body.copyWith(color: c.textTertiary),
                         ),
                       ),
@@ -77,6 +77,16 @@ class _ConnectionRow extends ConsumerStatefulWidget {
 class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
   bool _busy = false;
 
+  /// These only connect through the district. We never collect the student's
+  /// password for them, so there is nothing to fill in here.
+  bool get _waitsOnDistrict =>
+      !AppConfig.useMockData &&
+      const {
+        IntegrationProvider.skyward,
+        IntegrationProvider.managebac,
+        IntegrationProvider.parentsquare,
+      }.contains(widget.provider);
+
   IntegrationStatus get _status =>
       widget.integration?.status ?? IntegrationStatus.notConnected;
 
@@ -87,7 +97,7 @@ class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
     if (provider == IntegrationProvider.canvas && canvasAccessToken) {
       accessToken = await _promptCanvasToken();
       if (accessToken == null) return; // cancelled
-    } else if (!provider.isOAuth) {
+    } else if (provider == IntegrationProvider.schoolClubs) {
       credentials = await _promptCredentials(provider);
       if (credentials == null) return; // cancelled
     }
@@ -159,7 +169,8 @@ class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
     ];
     if (parts.isNotEmpty) return parts.join(' · ');
     if (widget.provider == IntegrationProvider.canvas) return 'Access token or district OAuth';
-    return widget.provider.isOAuth ? 'Links with OAuth' : 'Links with a secure login';
+    if (_waitsOnDistrict) return 'Needs an official connection from the school district';
+    return widget.provider.isOAuth ? 'Links with OAuth' : 'Links with a feed address';
   }
 
   @override
@@ -239,6 +250,12 @@ class _ConnectionRowState extends ConsumerState<_ConnectionRow> {
                       ),
                     ],
                   ),
+                )
+              else if (_waitsOnDistrict)
+                AppButton.secondary(
+                  label: 'Waiting on the district',
+                  size: AppButtonSize.small,
+                  onPressed: null,
                 )
               else
                 AppButton(
@@ -365,7 +382,7 @@ class _CanvasTokenSheetState extends State<_CanvasTokenSheet> {
   }
 }
 
-/// Credential entry for login-based providers. Fields vary by provider.
+/// Feed address for the clubs site. No provider asks for a password.
 class _CredentialSheet extends StatefulWidget {
   const _CredentialSheet({required this.provider});
   final IntegrationProvider provider;
@@ -376,39 +393,16 @@ class _CredentialSheet extends StatefulWidget {
 
 class _CredentialSheetState extends State<_CredentialSheet> {
   final _a = TextEditingController();
-  final _b = TextEditingController();
-
-  ({String labelA, String labelB, bool obscureB, bool showB}) get _spec {
-    switch (widget.provider) {
-      case IntegrationProvider.skyward:
-        return (
-          labelA: 'Student ID / Skyward username',
-          labelB: 'Password',
-          obscureB: true,
-          showB: true
-        );
-      case IntegrationProvider.managebac:
-        return (labelA: 'ManageBac email (or ICS URL)', labelB: 'Password', obscureB: true, showB: true);
-      case IntegrationProvider.parentsquare:
-        return (labelA: 'ParentSquare email', labelB: 'Password', obscureB: true, showB: true);
-      case IntegrationProvider.schoolClubs:
-        return (labelA: 'Clubs site feed URL', labelB: '', obscureB: false, showB: false);
-      default:
-        return (labelA: 'Account', labelB: 'Password', obscureB: true, showB: true);
-    }
-  }
 
   @override
   void dispose() {
     _a.dispose();
-    _b.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final spec = _spec;
     final bottom = MediaQuery.of(context).viewInsets.bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.md + bottom),
@@ -419,15 +413,11 @@ class _CredentialSheetState extends State<_CredentialSheet> {
           Text('Connect ${widget.provider.label}', style: AppType.title.copyWith(color: c.textPrimary)),
           Space.vXs,
           Text(
-            'Entered once and stored encrypted on the server. Never saved on this device.',
+            'Paste the public feed address. No password needed.',
             style: AppType.body.copyWith(color: c.textTertiary),
           ),
           Space.vMd,
-          _Field(controller: _a, label: spec.labelA),
-          if (spec.showB) ...[
-            Space.vSm,
-            _Field(controller: _b, label: spec.labelB, obscure: spec.obscureB),
-          ],
+          _Field(controller: _a, label: 'Clubs site feed URL'),
           Space.vLg,
           AppButton(
             label: 'Connect',
@@ -435,7 +425,6 @@ class _CredentialSheetState extends State<_CredentialSheet> {
             onPressed: () {
               Navigator.pop(context, {
                 'account': _a.text.trim(),
-                if (spec.showB) 'secret': _b.text,
               });
             },
           ),

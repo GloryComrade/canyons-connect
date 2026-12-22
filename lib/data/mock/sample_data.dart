@@ -250,7 +250,6 @@ class SampleData {
         publishedAt: now.subtract(const Duration(hours: 5)),
         category: 'STEM',
         author: 'Student Media',
-        mediaUrl: _img('robolab', 800, 450),
         durationSeconds: 184,
         body: 'A look inside the newly opened robotics and engineering lab at Hillcrest.',
       ),
@@ -261,7 +260,6 @@ class SampleData {
         publishedAt: now.subtract(const Duration(days: 1)),
         category: 'School',
         author: 'J. Alvarez',
-        mediaUrl: _img('schedule', 800, 450),
         body: 'Students and teachers reflect on the first full year of block scheduling…',
       ),
       NewsItem(
@@ -271,7 +269,6 @@ class SampleData {
         publishedAt: now.subtract(const Duration(days: 2)),
         category: 'Sports',
         author: 'Husky Sports Desk',
-        mediaUrl: _img('football', 800, 450),
         body: 'A late-game stop sealed the win for the Huskies…',
       ),
       NewsItem(
@@ -281,7 +278,6 @@ class SampleData {
         publishedAt: now.subtract(const Duration(days: 3)),
         category: 'Academics',
         author: 'Student Media',
-        mediaUrl: _img('ibdp', 800, 450),
         durationSeconds: 263,
       ),
       NewsItem(
@@ -291,7 +287,6 @@ class SampleData {
         publishedAt: now.subtract(const Duration(days: 4)),
         category: 'Arts',
         author: 'A. Chen',
-        mediaUrl: _img('ourtown', 800, 450),
       ),
     ];
 
@@ -304,7 +299,6 @@ class SampleData {
           category: cat,
           description: desc,
           meetingInfo: meeting,
-          coverUrl: _img(coverSeed, 600, 300),
           memberCount: members,
           advisor: advisor,
         );

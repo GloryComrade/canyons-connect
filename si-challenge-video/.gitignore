@@ -1,0 +1,10 @@
+assets/
+audio/
+build/
+stills/
+node_modules/
+.venv/
+.chrome-profile/
+app-src/
+demo/raw/
+demo/demo-raw.webm

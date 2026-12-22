@@ -1,0 +1,46 @@
+Canyons Connect: SI Challenge script
+28 lines, 328 words, 2:51.9 total
+
+THE PROBLEM  (0:00.0 to 0:19.7, 20 s)
+  [0:00.5] About seven in ten teens feel pressure to get good grades.
+  [0:06.4] At my school, homework is in Canvas, grades in Skyward, and the rest is in other apps.
+  [0:15.0] Each app shows one piece, so due dates slip by.
+
+OUR SOLUTION  (0:19.7 to 0:35.0, 15 s)
+  [0:19.7] So John Hogan and I built Canyons Connect, one app for a student's whole school life.
+  [0:27.0] Its study helper uses superintelligence, or SI, to turn it all into a plan.
+
+PRODUCT DEMO  (0:35.0 to 1:26.0, 51 s)
+  [0:35.0] Meet Maya. It's Tuesday night, and she opens Canyons Connect.
+  [0:41.4] Her homework from Canvas and her grades from Skyward share one screen.
+  [0:47.3] It also brings in my other apps: The Utah View for news,
+  [0:52.9] Photo Drop for event photos, and my setlist tracker for her jazz band.
+  [0:59.5] Then she asks the SI study helper, "What should I work on tonight?"
+  [1:05.5] It reads only her own due dates and grades, right on her laptop.
+  [1:11.3] In seconds, it puts tonight's lab report and the overdue problem set first.
+  [1:19.5] And she can check exactly what it used.
+  [1:23.3] Now Maya has a plan.
+
+HOW THE SI WORKS  (1:26.0 to 1:44.0, 18 s)
+  [1:26.0] Here's the flow: the app turns your homework and grades into a short note.
+  [1:33.0] The SI reads that note and writes back a plan.
+  [1:37.4] It's Llama three point two, an open model, running in the browser.
+
+BUILDING & TESTING  (1:44.0 to 2:04.6, 21 s)
+  [1:44.0] We built it in Flutter, for the web, phones and laptops.
+  [1:49.7] The hard part: a small model gave vague plans, so we switched to a stronger one.
+  [1:56.9] Twenty students in my grade tested the app. Next, they'll try the SI helper.
+
+RESPONSIBLE SI  (2:04.6 to 2:16.5, 12 s)
+  [2:04.6] Responsible SI matters: your data never leaves your device.
+  [2:11.1] The helper shows what it read, and warns that it can make mistakes.
+
+COMMUNITY IMPACT  (2:16.5 to 2:39.4, 23 s)
+  [2:16.5] Any student juggling these apps could use it.
+  [2:20.4] Our goal is fewer missed assignments and less late-night stress.
+  [2:26.5] We'll measure it by asking testers about missed due dates, before and after.
+  [2:32.8] Since the SI runs on each device, it costs nothing extra to grow.
+
+CLOSING  (2:39.4 to 2:51.9, 12 s)
+  [2:39.4] Canyons Connect turns scattered apps into one clear plan.
+  [2:45.5] That's SI helping students and keeping their data private.

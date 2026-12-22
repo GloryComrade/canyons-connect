@@ -106,15 +106,17 @@ class _NowCardState extends ConsumerState<NowCard> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The day type already shows in the header pill; repeating it here
+          // made "No school" appear three times above the fold.
           Row(
             children: [
-              Icon(_iconFor(s.phase), color: onAccent, size: 20),
+              Icon(_iconFor(s.phase), color: onAccent, size: 24),
               Space.hSm,
-              Text(s.dayType.label, style: AppType.label.copyWith(color: onAccentDim)),
+              Expanded(
+                child: Text(s.bigMessage!, style: AppType.heading.copyWith(color: onAccent)),
+              ),
             ],
           ),
-          Space.vSm,
-          Text(s.bigMessage!, style: AppType.heading.copyWith(color: onAccent)),
           if (s.hasNext) ...[
             Space.vSm,
             _NextLine(

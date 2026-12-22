@@ -86,42 +86,52 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   Space.vMd,
                 ],
 
-                AppButton(
-                  label: 'Continue with Google',
-                  icon: Icons.account_circle_outlined,
-                  loading: _loading,
-                  fullWidth: true,
-                  onPressed: _loading ? null : () => _run(auth.signInWithGoogle),
-                ),
-                Space.vSm,
-                AppButton.secondary(
-                  label: _showEmail ? 'Hide email sign-in' : 'Use email instead',
-                  fullWidth: true,
-                  onPressed: _loading ? null : () => setState(() => _showEmail = !_showEmail),
-                ),
-
-                if (_showEmail) ...[
-                  Space.vMd,
-                  _EmailField(controller: _email, label: 'Email', hint: 'you@student.canyonsdistrict.org'),
-                  Space.vSm,
-                  _EmailField(controller: _password, label: 'Password', obscure: true),
-                  Space.vMd,
+                if (AppConfig.forceMock)
                   AppButton(
-                    label: 'Sign in',
-                    fullWidth: true,
+                    label: 'Open the demo',
+                    icon: Icons.arrow_forward,
                     loading: _loading,
-                    onPressed: _loading
-                        ? null
-                        : () => _run(() => auth.signInWithEmail(_email.text.trim(), _password.text)),
+                    fullWidth: true,
+                    onPressed: _loading ? null : () => _run(auth.signInWithGoogle),
+                  )
+                else ...[
+                  AppButton(
+                    label: 'Continue with Google',
+                    icon: Icons.account_circle_outlined,
+                    loading: _loading,
+                    fullWidth: true,
+                    onPressed: _loading ? null : () => _run(auth.signInWithGoogle),
                   ),
                   Space.vSm,
-                  AppButton.tertiary(
-                    label: 'Create an account',
+                  AppButton.secondary(
+                    label: _showEmail ? 'Hide email sign-in' : 'Use email instead',
                     fullWidth: true,
-                    onPressed: _loading
-                        ? null
-                        : () => _run(() => auth.signUpWithEmail(_email.text.trim(), _password.text)),
+                    onPressed: _loading ? null : () => setState(() => _showEmail = !_showEmail),
                   ),
+
+                  if (_showEmail) ...[
+                    Space.vMd,
+                    _EmailField(controller: _email, label: 'Email', hint: 'you@student.canyonsdistrict.org'),
+                    Space.vSm,
+                    _EmailField(controller: _password, label: 'Password', obscure: true),
+                    Space.vMd,
+                    AppButton(
+                      label: 'Sign in',
+                      fullWidth: true,
+                      loading: _loading,
+                      onPressed: _loading
+                          ? null
+                          : () => _run(() => auth.signInWithEmail(_email.text.trim(), _password.text)),
+                    ),
+                    Space.vSm,
+                    AppButton.tertiary(
+                      label: 'Create an account',
+                      fullWidth: true,
+                      onPressed: _loading
+                          ? null
+                          : () => _run(() => auth.signUpWithEmail(_email.text.trim(), _password.text)),
+                    ),
+                  ],
                 ],
 
                 Space.vXl,
@@ -139,8 +149,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         Space.hSm,
                         Expanded(
                           child: Text(
-                            'Demo mode — any sign-in opens the app with sample data. '
-                            'Run flutterfire configure to connect the real backend.',
+                            AppConfig.forceMock
+                                ? 'No sign-in needed. You\'ll see the app as Maya, a '
+                                    'made-up student. Changes you make are not saved.'
+                                : 'Demo with sample data: any sign-in button opens the app '
+                                    'as Maya, a made-up student. Nothing here is saved.',
                             style: AppType.body.copyWith(color: c.textTertiary),
                           ),
                         ),
