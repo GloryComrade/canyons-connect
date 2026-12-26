@@ -11,6 +11,7 @@ class SiContext {
     required this.assignmentCount,
     required this.gradeCount,
     this.startHere,
+    this.startTitle,
     this.lowestGrade,
   });
 
@@ -21,6 +22,9 @@ class SiContext {
   /// The most urgent open assignment, e.g. "Problem Set 7 (Pre-Calculus), OVERDUE".
   /// Code shows it first for planning questions, so the order never depends on the model.
   final String? startHere;
+
+  /// Just the title of [startHere]'s assignment, e.g. "Problem Set 7".
+  final String? startTitle;
 
   /// The lowest grade, e.g. "Pre-Calculus (78.9%)".
   final String? lowestGrade;
@@ -33,6 +37,52 @@ class SiContext {
     if (_attentionRe.hasMatch(question) && lowestGrade != null) return 'Lowest grade: $lowestGrade.';
     if (_planRe.hasMatch(question) && startHere != null) return 'Start here: $startHere.';
     return null;
+  }
+
+  /// Diamond build: for planning questions, code writes step 1 itself so it can
+  /// never name different work than "Start here". (In the v3 accuracy test the
+  /// model's own step 1 disagreed with "Start here" in 9 of 24 plans.)
+  String? stepOneFor(String question) {
+    if (_attentionRe.hasMatch(question) || !_planRe.hasMatch(question)) return null;
+    if (startHere == null) return null;
+    return '1. Start here: $startHere.';
+  }
+
+  /// Added to the model's request when code has written step 1.
+  String stepOneNote() =>
+      'Step 1 is already written by the app: "$startHere". '
+      'Write only steps 2 to 4, for the next assignments in the list, in the same order. '
+      'Do not repeat step 1.';
+
+  static final _numbered = RegExp(r'^\s*\d+[.)]\s+');
+
+  /// Puts code's [stepOne] first and renumbers the model's steps from 2.
+  /// Drops any model step about the step-1 assignment, and keeps at most 4 steps
+  /// in all. Lines that aren't steps (the encouragement) stay after the list.
+  /// Safe to call on a partial, still-streaming answer.
+  static String mergePlan(String stepOne, String model, String? startTitle) {
+    final title = startTitle?.toLowerCase();
+    final steps = <String>[];
+    final other = <String>[];
+    for (final raw in model.split('\n')) {
+      final line = raw.trim();
+      if (line.isEmpty) continue;
+      if (_numbered.hasMatch(line)) {
+        final body = line.replaceFirst(_numbered, '');
+        if (title != null && title.isNotEmpty && body.toLowerCase().contains(title)) continue;
+        if (steps.length < 3) steps.add(body);
+      } else {
+        other.add(line);
+      }
+    }
+    final b = StringBuffer(stepOne);
+    for (var i = 0; i < steps.length; i++) {
+      b.write('\n${i + 2}. ${steps[i]}');
+    }
+    for (final o in other) {
+      b.write('\n$o');
+    }
+    return b.toString();
   }
 
   static const systemPrompt = '''
@@ -162,8 +212,10 @@ Rules:
     }
 
     String? startHere;
+    String? startTitle;
     if (shown.isNotEmpty) {
       final first = shown.first;
+      startTitle = first.title;
       final label = first.dueAt.isBefore(today)
           ? 'OVERDUE'
           : _when(first.dueAt, today, due).split(',').first;
@@ -175,6 +227,7 @@ Rules:
 
     return SiContext(
       startHere: startHere,
+      startTitle: startTitle,
       lowestGrade: lowestGrade,
       text: b.toString().trim(),
       assignmentCount: shown.length,

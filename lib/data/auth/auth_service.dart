@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/config/edition.dart';
 
 /// Minimal auth identity surfaced to the app.
 class AuthUser {
@@ -50,7 +51,7 @@ class MockAuthService implements AuthService {
 
   static const _demoUser = AuthUser(
     id: 'mock-user',
-    email: 'maya.ramirez@student.canyonsdistrict.org',
+    email: 'maya.ramirez@${Edition.emailDomain}',
     name: 'Maya Ramirez',
   );
 

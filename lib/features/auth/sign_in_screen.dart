@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/app_config.dart';
 import '../../data/providers.dart';
 import '../../design_system/ds.dart';
+import '../../core/config/edition.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -74,7 +75,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 Space.vMd,
                 Text(
-                  'One app for everything at Hillcrest — your schedule, grades, '
+                  'One app for everything at ${Edition.schoolPhrase} — your schedule, grades, '
                   'assignments, clubs, and news, all in one place.',
                   textAlign: TextAlign.center,
                   style: AppType.bodyLarge.copyWith(color: c.textSecondary),
@@ -111,7 +112,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
                   if (_showEmail) ...[
                     Space.vMd,
-                    _EmailField(controller: _email, label: 'Email', hint: 'you@student.canyonsdistrict.org'),
+                    _EmailField(controller: _email, label: 'Email', hint: 'you@${Edition.emailDomain}'),
                     Space.vSm,
                     _EmailField(controller: _password, label: 'Password', obscure: true),
                     Space.vMd,
