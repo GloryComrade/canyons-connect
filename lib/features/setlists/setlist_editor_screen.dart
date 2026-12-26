@@ -7,6 +7,7 @@ import '../../core/utils/date_format.dart';
 import '../../data/providers.dart';
 import '../../design_system/ds.dart';
 import '../../models/models.dart';
+import '../../core/config/edition.dart';
 
 /// Create or edit a setlist: details plus a drag-to-reorder song list.
 class SetlistEditorScreen extends ConsumerStatefulWidget {
@@ -195,7 +196,7 @@ class _SetlistEditorScreenState extends ConsumerState<SetlistEditorScreen> {
                     TextField(
                       controller: _venue,
                       textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(labelText: 'Venue (optional)', hintText: 'Hillcrest Auditorium'),
+                      decoration: const InputDecoration(labelText: 'Venue (optional)', hintText: Edition.auditorium),
                     ),
                     Space.vMd,
                     AppCard(

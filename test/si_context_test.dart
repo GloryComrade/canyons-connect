@@ -120,4 +120,45 @@ void main() {
     }
     expect(siLoadErrorMessage('TypeError: Failed to fetch'), contains('internet'));
   });
+
+  group('Diamond build: code writes step 1', () {
+    final ctx = SiContext.build(
+      assignments: [
+        a('1', 'Lab report', now.subtract(const Duration(days: 1))),
+        a('2', 'Problem set', now.add(const Duration(days: 1))),
+      ],
+      grades: const [],
+      classes: const [],
+      now: now,
+    );
+
+    test('step 1 is the Start here assignment for plans only', () {
+      expect(ctx.stepOneFor('What should I work on tonight?'),
+          '1. Start here: Lab report (AP Chemistry), OVERDUE.');
+      expect(ctx.stepOneFor('Which class needs attention?'), isNull);
+      expect(ctx.stepOneFor('What is photosynthesis?'), isNull);
+    });
+
+    test('model steps are renumbered from 2 and a repeat of step 1 is dropped', () {
+      const model = '1. Finish the Lab report tonight.\n'
+          '1. Do the Problem set next.\n'
+          '2. Review notes.\n'
+          '3. Read chapter 4.\n'
+          '4. Sleep early.\n'
+          'You can do this!';
+      final out = SiContext.mergePlan('1. Start here: X.', model, 'Lab report');
+      expect(
+          out,
+          '1. Start here: X.\n'
+          '2. Do the Problem set next.\n'
+          '3. Review notes.\n'
+          '4. Read chapter 4.\n'
+          'You can do this!');
+    });
+
+    test('works on a partial answer while it streams', () {
+      expect(SiContext.mergePlan('1. A.', '', null), '1. A.');
+      expect(SiContext.mergePlan('1. A.', '2. Do', null), '1. A.\n2. Do');
+    });
+  });
 }

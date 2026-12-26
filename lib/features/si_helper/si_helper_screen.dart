@@ -8,6 +8,7 @@ import '../../design_system/ds.dart';
 import 'si_context.dart';
 import 'si_engine.dart';
 import 'si_example_card.dart';
+import '../../core/config/edition.dart';
 
 /// SI study helper: answers questions like "What should I work on tonight?"
 /// from the student's own assignments, grades and calendar, using an open
@@ -104,14 +105,22 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
       _turns.add(turn);
     });
     final ctx = _context();
-    final user = "Student's data:\n${ctx.text}\n\nQuestion: $q";
+    // Diamond build: code writes step 1 of a plan, so it always matches "Start here".
+    final stepOne = Edition.diamond ? ctx.stepOneFor(q) : null;
+    final user = "Student's data:\n${ctx.text}\n\n"
+        "${stepOne != null ? '${ctx.stepOneNote()}\n\n' : ''}Question: $q";
     // Facts with one right answer come from code, not the model.
-    final lead = ctx.leadFor(q);
+    final lead = stepOne != null ? null : ctx.leadFor(q);
     if (lead != null) turn.answer = '$lead\n';
+    if (stepOne != null) turn.answer = stepOne;
+    var model = '';
     try {
       await for (final piece in _engine.ask(SiContext.systemPrompt, user)) {
         if (!mounted) return;
-        setState(() => turn.answer += piece);
+        model += piece;
+        setState(() => turn.answer = stepOne != null
+            ? SiContext.mergePlan(stepOne, model, ctx.startTitle)
+            : turn.answer + piece);
         _scrollToEnd();
       }
     } catch (e) {
@@ -150,7 +159,7 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
       backgroundColor: c.background,
       appBar: AppBar(
         backgroundColor: c.background,
-        title: Text('SI study helper', style: AppType.title.copyWith(color: c.textPrimary)),
+        title: Text('${Edition.ai} study helper', style: AppType.title.copyWith(color: c.textPrimary)),
       ),
       body: SafeArea(
         child: Center(
@@ -215,7 +224,7 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
           Space.hMd,
           Expanded(
             child: Text(
-              'The SI runs on this device. Your grades and questions are never sent to an SI service.',
+              'The ${Edition.ai} runs on this device. Your grades and questions are never sent to an ${Edition.ai} service.',
               style: AppType.body.copyWith(color: c.textPrimary),
             ),
           ),
@@ -275,7 +284,7 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Plan your study time with SI',
+          Text('Plan your study time with ${Edition.ai}',
               style: AppType.subtitle.copyWith(color: c.textPrimary)),
           Space.vSm,
           Text(
@@ -349,7 +358,7 @@ class _SiHelperScreenState extends ConsumerState<SiHelperScreen> {
             if (t.done && t.error == null && !t.crisis) ...[
               Space.vSm,
               Text(
-                'SI can make mistakes. Check due dates in Canvas.',
+                '${Edition.ai} can make mistakes. Check due dates in Canvas.',
                 style: AppType.label.copyWith(color: c.textTertiary, fontSize: 12),
               ),
             ],

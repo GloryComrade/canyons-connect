@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/routes.dart';
 import '../../../design_system/ds.dart';
+import '../../../core/config/edition.dart';
 
 /// Home module: entry point to the on-device SI study helper.
 class SiHelperCard extends StatelessWidget {
@@ -13,7 +14,7 @@ class SiHelperCard extends StatelessWidget {
     final c = context.colors;
     return AppCard(
       onTap: () => context.push(Routes.siHelper),
-      semanticLabel: 'Open the SI study helper',
+      semanticLabel: 'Open the ${Edition.ai} study helper',
       child: Row(
         children: [
           Container(
@@ -31,7 +32,7 @@ class SiHelperCard extends StatelessWidget {
                     style: AppType.subtitle.copyWith(color: c.textPrimary)),
                 Space.vXs,
                 Text(
-                  'SI plans your night from your due dates and grades.',
+                  '${Edition.ai} plans your night from your due dates and grades.',
                   style: AppType.body.copyWith(color: c.textSecondary),
                 ),
               ],

@@ -1,6 +1,8 @@
 import '../../models/models.dart';
+import '../../core/config/edition.dart';
 
-/// A complete, self-consistent demo dataset for Hillcrest High student
+/// A complete, self-consistent demo dataset for a sample high school student
+/// (school names come from [Edition], so the Diamond build names no real school):
 /// "Maya Ramirez" (grade 11, IB Diploma). All dates are generated relative to
 /// `now` so Today / Tomorrow / This week always line up with the real clock.
 class SampleDataSet {
@@ -56,7 +58,7 @@ class SampleData {
       name: 'Maya Ramirez',
       grade: 11,
       isIb: true,
-      email: 'maya.ramirez@student.canyonsdistrict.org',
+      email: 'maya.ramirez@${Edition.emailDomain}',
       settings: const ProfileSettings(familyAccess: true),
     );
 
@@ -197,7 +199,7 @@ class SampleData {
       nt('n1', NotificationSource.parentsquare, 'Early dismissal this Friday',
           now.subtract(const Duration(hours: 2)),
           body: 'Students will be released at 1:00 PM Friday for teacher professional development.',
-          urgent: true, sender: 'Hillcrest Main Office'),
+          urgent: true, sender: Edition.mainOffice),
       nt('n2', NotificationSource.groupme, 'Practice moved to the gym',
           now.subtract(const Duration(hours: 1)),
           body: 'Field is wet — Robotics build session is in the gym today at 3:30.',
@@ -219,18 +221,18 @@ class SampleData {
       nt('n7', NotificationSource.parentsquare, 'Flu shot clinic next week',
           now.subtract(const Duration(days: 2)),
           body: 'The district health team will be on campus Tuesday.', read: true,
-          sender: 'Canyons Health Services'),
+          sender: Edition.healthServices),
     ];
 
     // --- Newsletters ---
     final newsletters = [
       Newsletter(
         id: 'nl1',
-        title: 'The Husky Weekly — Week of Oct 6',
+        title: '${Edition.newsletter} — Week of Oct 6',
         publishedAt: day(-2, 7, 0),
         teaser: 'Homecoming spirit week, new robotics lab opens, and fall sports standings.',
-        body: 'Welcome to this week\'s edition of The Husky Weekly…',
-        externalUrl: 'https://hillcrest.canyonsdistrict.org/newsletter',
+        body: 'Welcome to this week\'s edition of ${Edition.newsletter}…',
+        externalUrl: Edition.newsletterUrl,
       ),
       Newsletter(
         id: 'nl2',
@@ -245,13 +247,13 @@ class SampleData {
     final news = [
       NewsItem(
         id: 'news1',
-        title: 'Inside Canyons\' new robotics lab',
+        title: Edition.roboticsLabTitle,
         kind: NewsKind.video,
         publishedAt: now.subtract(const Duration(hours: 5)),
         category: 'STEM',
         author: 'Student Media',
         durationSeconds: 184,
-        body: 'A look inside the newly opened robotics and engineering lab at Hillcrest.',
+        body: Edition.roboticsLabBody,
       ),
       NewsItem(
         id: 'news2',
@@ -268,12 +270,12 @@ class SampleData {
         kind: NewsKind.article,
         publishedAt: now.subtract(const Duration(days: 2)),
         category: 'Sports',
-        author: 'Husky Sports Desk',
+        author: Edition.sportsDesk,
         body: 'A late-game stop sealed the win for the Huskies…',
       ),
       NewsItem(
         id: 'news4',
-        title: 'What Canyons students actually think of the IB Diploma',
+        title: Edition.ibStoryTitle,
         kind: NewsKind.video,
         publishedAt: now.subtract(const Duration(days: 3)),
         category: 'Academics',
@@ -304,7 +306,7 @@ class SampleData {
         );
     final clubs = [
       club('club_robotics', 'Robotics Team', 'STEM',
-          'Design, build, and compete with the Hillcrest robotics team.',
+          Edition.roboticsClub,
           'Tue & Thu · 3:30 PM · Rm 212', 'robotics', 28, 'Dr. Reyes'),
       club('club_frisbee', 'Ultimate Frisbee', 'Sports',
           'Casual and competitive ultimate for all skill levels.',
@@ -424,7 +426,7 @@ class SampleData {
         id: 'sl_winter',
         title: 'Winter Concert',
         ensemble: 'Jazz Band',
-        venue: 'Hillcrest Auditorium',
+        venue: Edition.auditorium,
         performedAt: day(9, 19, 0),
         notes: 'Call time 6:15 PM. Concert black.',
         songs: [
@@ -451,7 +453,7 @@ class SampleData {
         id: 'sl_fall',
         title: 'Fall Concert',
         ensemble: 'Jazz Band',
-        venue: 'Hillcrest Auditorium',
+        venue: Edition.auditorium,
         performedAt: day(-38, 19, 0),
         songs: [
           song('Autumn Leaves', 'Joseph Kosma', '4:25', key: 'G minor', played: true),
