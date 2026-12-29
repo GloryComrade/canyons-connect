@@ -271,7 +271,7 @@ class SampleData {
         publishedAt: now.subtract(const Duration(days: 2)),
         category: 'Sports',
         author: Edition.sportsDesk,
-        body: 'A late-game stop sealed the win for the Huskies…',
+        body: Edition.sportsStoryBody,
       ),
       NewsItem(
         id: 'news4',
