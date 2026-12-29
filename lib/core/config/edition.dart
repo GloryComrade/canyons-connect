@@ -46,6 +46,9 @@ class Edition {
       : 'A look inside the newly opened robotics and engineering lab at Hillcrest.';
   static const String sportsDesk =
       diamond ? 'Sports Desk' : 'Husky Sports Desk';
+  static const String sportsStoryBody = diamond
+      ? 'A late-game stop sealed the win for the home team…'
+      : 'A late-game stop sealed the win for the Huskies…';
   static const String ibStoryTitle = diamond
       ? 'What students actually think of the IB Diploma'
       : 'What Canyons students actually think of the IB Diploma';
